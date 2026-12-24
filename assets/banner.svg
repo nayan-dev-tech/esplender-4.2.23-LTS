@@ -1,131 +1,83 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 280" width="1200" height="280">
   <defs>
-    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0B0F17"/>
-      <stop offset="50%" stop-color="#111827"/>
-      <stop offset="100%" stop-color="#1B1310"/>
-    </linearGradient>
-    <radialGradient id="glowOrange" cx="78%" cy="42%" r="38%">
-      <stop offset="0%" stop-color="#F5792A" stop-opacity="0.34"/>
-      <stop offset="60%" stop-color="#F5792A" stop-opacity="0.06"/>
-      <stop offset="100%" stop-color="#F5792A" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="glowBlue" cx="15%" cy="18%" r="40%">
-      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.16"/>
-      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="titleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#FFFFFF"/>
-      <stop offset="55%" stop-color="#FDE6D2"/>
-      <stop offset="100%" stop-color="#F5792A"/>
-    </linearGradient>
-    <linearGradient id="cubeTop" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#FFB067"/>
-      <stop offset="100%" stop-color="#F5792A"/>
-    </linearGradient>
-    <linearGradient id="cubeLeft" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#2D3748"/>
-      <stop offset="100%" stop-color="#111827"/>
-    </linearGradient>
-    <linearGradient id="cubeRight" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#EA580C"/>
-      <stop offset="100%" stop-color="#7C2D12"/>
-    </linearGradient>
-    <linearGradient id="borderLine" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.5"/>
-      <stop offset="50%" stop-color="#F5792A" stop-opacity="0.8"/>
-      <stop offset="100%" stop-color="#DEA584" stop-opacity="0.2"/>
-    </linearGradient>
-    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#FFFFFF" stroke-opacity="0.035" stroke-width="1"/>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#FFFFFF" stroke-opacity="0.025" stroke-width="1"/>
     </pattern>
   </defs>
 
-  <!-- Canvas -->
-  <rect width="1200" height="360" rx="18" fill="url(#bg)"/>
-  <rect width="1200" height="360" rx="18" fill="url(#grid)"/>
-  <rect width="1200" height="360" rx="18" fill="url(#glowOrange)"/>
-  <rect width="1200" height="360" rx="18" fill="url(#glowBlue)"/>
-  <rect x="1" y="1" width="1198" height="358" rx="17" fill="none" stroke="url(#borderLine)" stroke-width="1.5"/>
+  <!-- Matte engineering canvas -->
+  <rect width="1200" height="280" rx="10" fill="#0D1117"/>
+  <rect width="1200" height="280" rx="10" fill="url(#grid)"/>
+  <rect x="0.5" y="0.5" width="1199" height="279" rx="9.5" fill="none" stroke="#262C36" stroke-width="1"/>
 
-  <!-- Subtle diagonal speed lines -->
-  <g stroke="#F5792A" stroke-opacity="0.12" stroke-width="1.5">
-    <line x1="760" y1="360" x2="1020" y2="0"/>
-    <line x1="820" y1="360" x2="1080" y2="0"/>
-    <line x1="880" y1="360" x2="1140" y2="0"/>
-  </g>
+  <!-- Left header block -->
+  <g transform="translate(64, 0)">
+    <!-- Eyebrow -->
+    <rect x="0" y="45" width="6" height="6" rx="1" fill="#D97736"/>
+    <text x="16" y="52" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="600" letter-spacing="1.2" fill="#8B949E">BLENDER 4.2.23 LTS  /  PURE RUST  /  WINDOWS X64</text>
 
-  <!-- Hero 3D Isometric Cube (Right Side) -->
-  <g transform="translate(955, 178)">
-    <!-- Outer orbital rings -->
-    <ellipse cx="0" cy="18" rx="138" ry="52" fill="none" stroke="#F5792A" stroke-opacity="0.28" stroke-width="1.5" stroke-dasharray="8 6" transform="rotate(-14)"/>
-    <ellipse cx="0" cy="18" rx="112" ry="38" fill="none" stroke="#38BDF8" stroke-opacity="0.25" stroke-width="1.2" transform="rotate(18)"/>
-    <!-- Shadow -->
-    <ellipse cx="0" cy="108" rx="76" ry="18" fill="#000000" fill-opacity="0.5"/>
-    <!-- Left Face -->
-    <polygon points="0,8 -84,-40 -84,54 0,102" fill="url(#cubeLeft)" stroke="#94A3B8" stroke-opacity="0.45" stroke-width="1.5"/>
-    <!-- Right Face -->
-    <polygon points="0,8 84,-40 84,54 0,102" fill="url(#cubeRight)" stroke="#FDBA74" stroke-opacity="0.55" stroke-width="1.5"/>
-    <!-- Top Face -->
-    <polygon points="0,-88 84,-40 0,8 -84,-40" fill="url(#cubeTop)" stroke="#FFEDD5" stroke-opacity="0.7" stroke-width="1.5"/>
-    <!-- Inner wireframe mesh lines -->
-    <g stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1">
-      <line x1="0" y1="-88" x2="0" y2="8"/>
-      <line x1="-42" y1="-64" x2="42" y2="-16"/>
-      <line x1="42" y1="-64" x2="-42" y2="-16"/>
-      <line x1="-42" y1="-16" x2="-42" y2="78"/>
-      <line x1="42" y1="-16" x2="42" y2="78"/>
-    </g>
-    <!-- Glowing vertices -->
-    <circle cx="0" cy="-88" r="4.5" fill="#FFF7ED"/>
-    <circle cx="84" cy="-40" r="4.5" fill="#FFF7ED"/>
-    <circle cx="-84" cy="-40" r="4.5" fill="#38BDF8"/>
-    <circle cx="0" cy="8" r="5" fill="#FFFFFF"/>
-    <circle cx="0" cy="102" r="4" fill="#FDBA74"/>
-    <!-- Floating Rust gear dot -->
-    <circle cx="118" cy="-62" r="6" fill="#F5792A"/>
-    <circle cx="-106" cy="52" r="4" fill="#38BDF8"/>
-  </g>
+    <!-- Title -->
+    <text x="0" y="122" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="64" font-weight="700" letter-spacing="-2" fill="#F0F6FC">esplender</text>
 
-  <!-- Left Content -->
-  <g transform="translate(68, 72)">
-    <!-- Eyebrow pill -->
-    <rect x="0" y="0" width="290" height="28" rx="14" fill="#F5792A" fill-opacity="0.14" stroke="#F5792A" stroke-opacity="0.5" stroke-width="1"/>
-    <circle cx="16" cy="14" r="4.5" fill="#22C55E"/>
-    <text x="29" y="18.5" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="12" font-weight="600" letter-spacing="0.8" fill="#FDBA74">100% PURE RUST · ZERO CRATES</text>
-
-    <!-- Main Title -->
-    <text x="0" y="102" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="72" font-weight="800" letter-spacing="-2" fill="url(#titleGrad)">esplender</text>
-
-    <!-- Version badge next to title -->
-    <rect x="382" y="56" width="144" height="36" rx="10" fill="#1E293B" stroke="#F5792A" stroke-opacity="0.7" stroke-width="1.2"/>
-    <text x="454" y="80" text-anchor="middle" font-family="Consolas, SFMono-Regular, monospace" font-size="16" font-weight="700" fill="#FDBA74">4.2.23 LTS</text>
+    <!-- Subtle monochrome version tag -->
+    <rect x="336" y="84" width="108" height="28" rx="5" fill="#161B22" stroke="#30363D" stroke-width="1"/>
+    <text x="390" y="102" text-anchor="middle" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="600" fill="#C9D1D9">v4.2.23</text>
 
     <!-- Subtitle -->
-    <text x="2" y="142" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="20" font-weight="400" fill="#CBD5E1">
-      Smooth Blender 4.2 on modern &amp; legacy Windows PCs — OpenGL, D3D12, Mesa3D,
+    <text x="2" y="158" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="16.5" font-weight="400" fill="#8B949E">
+      Hardware-aware OpenGL 4.3+, D3D12 WARP, and Mesa3D launcher for Windows 10/11.
     </text>
-    <text x="2" y="169" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="20" font-weight="400" fill="#94A3B8">
-      anti-lag viewport tuning &amp; zero-daemon live CPU/RAM monitoring.
+    <text x="2" y="182" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="14.5" font-weight="400" fill="#6E7681">
+      Zero external crates. Zero System32 modifications. Zero background daemons.
     </text>
+  </g>
 
-    <!-- Stat Cards Row -->
-    <g transform="translate(0, 200)">
-      <rect x="0" y="0" width="166" height="58" rx="10" fill="#161E2E" stroke="#22C55E" stroke-opacity="0.45" stroke-width="1"/>
-      <text x="16" y="27" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="21" font-weight="800" fill="#4ADE80">4.90×</text>
-      <text x="16" y="46" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="11.5" font-weight="500" fill="#94A3B8">Viewport Solid Orbit FPS</text>
+  <!-- Right subtle CAD orthographic wireframe (strictly minimal 1px strokes) -->
+  <g transform="translate(1010, 114)" fill="none">
+    <!-- Subtle reference crosshairs -->
+    <line x1="-118" y1="0" x2="118" y2="0" stroke="#21262D" stroke-width="1"/>
+    <line x1="0" y1="-84" x2="0" y2="84" stroke="#21262D" stroke-width="1"/>
 
-      <rect x="180" y="0" width="166" height="58" rx="10" fill="#161E2E" stroke="#F5792A" stroke-opacity="0.45" stroke-width="1"/>
-      <text x="196" y="27" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="21" font-weight="800" fill="#FB923C">3.27×</text>
-      <text x="196" y="46" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="11.5" font-weight="500" fill="#94A3B8">EEVEE Next Render Speed</text>
+    <!-- Isometric cube wireframe -->
+    <polygon points="0,-64 62,-28 62,40 0,76 -62,40 -62,-28" stroke="#3B434F" stroke-width="1.2"/>
+    <polyline points="-62,-28 0,8 62,-28" stroke="#484F58" stroke-width="1.2"/>
+    <line x1="0" y1="8" x2="0" y2="76" stroke="#484F58" stroke-width="1.2"/>
 
-      <rect x="360" y="0" width="142" height="58" rx="10" fill="#161E2E" stroke="#38BDF8" stroke-opacity="0.45" stroke-width="1"/>
-      <text x="376" y="27" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="21" font-weight="800" fill="#38BDF8">363 KB</text>
-      <text x="376" y="46" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="11.5" font-weight="500" fill="#94A3B8">Native Rust Binary</text>
+    <!-- Hidden back edges -->
+    <polyline points="-62,40 0,4 62,40" stroke="#262C36" stroke-width="1" stroke-dasharray="3 3"/>
+    <line x1="0" y1="-64" x2="0" y2="4" stroke="#262C36" stroke-width="1" stroke-dasharray="3 3"/>
 
-      <rect x="516" y="0" width="166" height="58" rx="10" fill="#161E2E" stroke="#A78BFA" stroke-opacity="0.45" stroke-width="1"/>
-      <text x="532" y="27" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="21" font-weight="800" fill="#C4B5FD">Zero</text>
-      <text x="532" y="46" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="11.5" font-weight="500" fill="#94A3B8">Background Daemons</text>
-    </g>
+    <!-- Inner subdivision crosshair on top plane -->
+    <line x1="-31" y1="-46" x2="31" y2="-10" stroke="#30363D" stroke-width="1"/>
+    <line x1="31" y1="-46" x2="-31" y2="-10" stroke="#30363D" stroke-width="1"/>
+
+    <!-- Single subtle accent vertex + coordinate labels -->
+    <rect x="-3" y="5" width="6" height="6" fill="#D97736"/>
+    <text x="72" y="-26" font-family="Consolas, SFMono-Regular, monospace" font-size="10" fill="#6E7681">+X</text>
+    <text x="-88" y="-26" font-family="Consolas, SFMono-Regular, monospace" font-size="10" fill="#6E7681">+Y</text>
+    <text x="-6" y="-73" font-family="Consolas, SFMono-Regular, monospace" font-size="10" fill="#6E7681">+Z</text>
+  </g>
+
+  <!-- Bottom technical metrics strip -->
+  <line x1="64" y1="216" x2="1136" y2="216" stroke="#21262D" stroke-width="1"/>
+
+  <g font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Inter, sans-serif">
+    <text x="64" y="252" font-size="18" font-weight="700" fill="#E6EDF3">4.90x</text>
+    <text x="122" y="251" font-size="12.5" fill="#8B949E">Viewport Solid Orbit FPS</text>
+
+    <line x1="336" y1="234" x2="336" y2="260" stroke="#21262D" stroke-width="1"/>
+
+    <text x="364" y="252" font-size="18" font-weight="700" fill="#E6EDF3">3.27x</text>
+    <text x="422" y="251" font-size="12.5" fill="#8B949E">EEVEE Next Render Speed</text>
+
+    <line x1="636" y1="234" x2="636" y2="260" stroke="#21262D" stroke-width="1"/>
+
+    <text x="664" y="252" font-size="18" font-weight="700" fill="#E6EDF3">363 KB</text>
+    <text x="734" y="251" font-size="12.5" fill="#8B949E">Stripped Native Binary</text>
+
+    <line x1="920" y1="234" x2="920" y2="260" stroke="#21262D" stroke-width="1"/>
+
+    <text x="948" y="252" font-size="18" font-weight="700" fill="#E6EDF3">0</text>
+    <text x="968" y="251" font-size="12.5" fill="#8B949E">Crates / Daemons / Edits</text>
   </g>
 </svg>

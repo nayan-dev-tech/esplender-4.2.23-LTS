@@ -1,64 +1,58 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 245" width="1200" height="245">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 210" width="1200" height="210">
   <defs>
-    <linearGradient id="archBg" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#0D1117"/>
-      <stop offset="100%" stop-color="#111827"/>
-    </linearGradient>
-    <marker id="arrow" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto">
-      <path d="M0,0 L0,6 L8,3 z" fill="#F5792A"/>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="3.5" orient="auto">
+      <path d="M0,0.5 L0,6.5 L7,3.5 z" fill="#484F58"/>
     </marker>
   </defs>
 
-  <rect width="1200" height="245" rx="16" fill="url(#archBg)" stroke="#30363D" stroke-width="1.5"/>
-  <text x="600" y="38" text-anchor="middle" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="16" font-weight="700" fill="#F8FAFC" letter-spacing="0.4">HOW ESPLENDER 4.2.23 LTS WORKS — 4-STAGE ZERO-OVERHEAD PIPELINE</text>
+  <rect width="1200" height="210" rx="10" fill="#0D1117"/>
+  <rect x="0.5" y="0.5" width="1199" height="209" rx="9.5" fill="none" stroke="#262C36" stroke-width="1"/>
 
-  <!-- Step 1 -->
-  <g transform="translate(36, 66)">
-    <rect width="250" height="142" rx="12" fill="#161B22" stroke="#38BDF8" stroke-opacity="0.6" stroke-width="1.3"/>
-    <rect x="14" y="0" width="222" height="4" rx="2" fill="#38BDF8"/>
-    <text x="20" y="34" font-family="Consolas, monospace" font-size="12" font-weight="700" fill="#38BDF8">01 · PROBE</text>
-    <text x="20" y="60" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#F8FAFC">Hardware &amp; OpenGL</text>
-    <text x="20" y="86" font-family="Segoe UI, sans-serif" font-size="12.5" fill="#94A3B8">• CPU threads, AVX / F16C</text>
-    <text x="20" y="106" font-family="Segoe UI, sans-serif" font-size="12.5" fill="#94A3B8">• Total &amp; available RAM</text>
-    <text x="20" y="126" font-family="Segoe UI, sans-serif" font-size="12.5" fill="#94A3B8">• System32 GL &amp; SSBO count</text>
+  <text x="36" y="34" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="600" letter-spacing="1.4" fill="#8B949E">EXECUTION PIPELINE</text>
+
+  <!-- Stage 01 -->
+  <g transform="translate(36, 54)">
+    <rect width="252" height="122" rx="6" fill="#11161D" stroke="#30363D" stroke-width="1"/>
+    <text x="18" y="28" font-family="Consolas, SFMono-Regular, monospace" font-size="11" font-weight="600" fill="#D97736">01 / PROBE</text>
+    <text x="18" y="52" font-family="Segoe UI, -apple-system, sans-serif" font-size="15" font-weight="600" fill="#F0F6FC">Hardware &amp; OpenGL</text>
+    <text x="18" y="75" font-family="Segoe UI, -apple-system, sans-serif" font-size="12" fill="#8B949E">CPU threads, AVX / F16C flags</text>
+    <text x="18" y="94" font-family="Segoe UI, -apple-system, sans-serif" font-size="12" fill="#8B949E">Total and available host RAM</text>
+    <text x="18" y="113" font-family="Segoe UI, -apple-system, sans-serif" font-size="12" fill="#8B949E">System32 GL &amp; SSBO bindings</text>
   </g>
 
-  <line x1="292" y1="137" x2="322" y2="137" stroke="#F5792A" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <line x1="288" y1="115" x2="326" y2="115" stroke="#484F58" stroke-width="1.5" marker-end="url(#arrow)"/>
 
-  <!-- Step 2 -->
-  <g transform="translate(330, 66)">
-    <rect width="250" height="142" rx="12" fill="#161B22" stroke="#F5792A" stroke-opacity="0.6" stroke-width="1.3"/>
-    <rect x="14" y="0" width="222" height="4" rx="2" fill="#F5792A"/>
-    <text x="20" y="34" font-family="Consolas, monospace" font-size="12" font-weight="700" fill="#FB923C">02 · ROUTE</text>
-    <text x="20" y="60" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#F8FAFC">Smart Backend</text>
-    <text x="20" y="86" font-family="Segoe UI, sans-serif" font-size="12.5" fill="#94A3B8">• GL ≥ 4.3 &amp; &gt;8 SSBOs → GPU</text>
-    <text x="20" y="106" font-family="Segoe UI, sans-serif" font-size="12.5" fill="#94A3B8">• Legacy → auto Mesa3D</text>
-    <text x="20" y="126" font-family="Segoe UI, sans-serif" font-size="12.5" fill="#94A3B8">• Isolated &amp; anti-cheat safe</text>
+  <!-- Stage 02 -->
+  <g transform="translate(328, 54)">
+    <rect width="252" height="122" rx="6" fill="#11161D" stroke="#30363D" stroke-width="1"/>
+    <text x="18" y="28" font-family="Consolas, SFMono-Regular, monospace" font-size="11" font-weight="600" fill="#D97736">02 / ROUTE</text>
+    <text x="18" y="52" font-family="Segoe UI, -apple-system, sans-serif" font-size="15" font-weight="600" fill="#F0F6FC">Backend Selection</text>
+    <text x="18" y="75" font-family="Segoe UI, -apple-system, sans-serif" font-size="12" fill="#8B949E">GL 4.3+ &amp; &gt;8 SSBOs -> native GPU</text>
+    <text x="18" y="94" font-family="Segoe UI, -apple-system, sans-serif" font-size="12" fill="#8B949E">Legacy GPU -> isolated Mesa3D</text>
+    <text x="18" y="113" font-family="Segoe UI, -apple-system, sans-serif" font-size="12" fill="#8B949E">Zero System32 or driver edits</text>
   </g>
 
-  <line x1="586" y1="137" x2="616" y2="137" stroke="#F5792A" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <line x1="580" y1="115" x2="618" y2="115" stroke="#484F58" stroke-width="1.5" marker-end="url(#arrow)"/>
 
-  <!-- Step 3 -->
-  <g transform="translate(624, 66)">
-    <rect width="250" height="142" rx="12" fill="#161B22" stroke="#A78BFA" stroke-opacity="0.6" stroke-width="1.3"/>
-    <rect x="14" y="0" width="222" height="4" rx="2" fill="#A78BFA"/>
-    <text x="20" y="34" font-family="Consolas, monospace" font-size="12" font-weight="700" fill="#C4B5FD">03 · OPTIMIZE</text>
-    <text x="20" y="60" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#F8FAFC">Adaptive Tuning</text>
-    <text x="20" y="86" font-family="Segoe UI, sans-serif" font-size="12.5" fill="#94A3B8">• ultra / balanced / quality</text>
-    <text x="20" y="106" font-family="Segoe UI, sans-serif" font-size="12.5" fill="#94A3B8">• RAM-scaled cache &amp; undo</text>
-    <text x="20" y="126" font-family="Segoe UI, sans-serif" font-size="12.5" fill="#94A3B8">• EEVEE Next &amp; Cycles ready</text>
+  <!-- Stage 03 -->
+  <g transform="translate(620, 54)">
+    <rect width="252" height="122" rx="6" fill="#11161D" stroke="#30363D" stroke-width="1"/>
+    <text x="18" y="28" font-family="Consolas, SFMono-Regular, monospace" font-size="11" font-weight="600" fill="#D97736">03 / TUNE</text>
+    <text x="18" y="52" font-family="Segoe UI, -apple-system, sans-serif" font-size="15" font-weight="600" fill="#F0F6FC">Adaptive Optimizer</text>
+    <text x="18" y="75" font-family="Segoe UI, -apple-system, sans-serif" font-size="12" fill="#8B949E">ultra, balanced, or quality profile</text>
+    <text x="18" y="94" font-family="Segoe UI, -apple-system, sans-serif" font-size="12" fill="#8B949E">RAM-scaled cache &amp; undo limits</text>
+    <text x="18" y="113" font-family="Segoe UI, -apple-system, sans-serif" font-size="12" fill="#8B949E">Isolated config and shader cache</text>
   </g>
 
-  <line x1="880" y1="137" x2="910" y2="137" stroke="#F5792A" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <line x1="872" y1="115" x2="910" y2="115" stroke="#484F58" stroke-width="1.5" marker-end="url(#arrow)"/>
 
-  <!-- Step 4 -->
-  <g transform="translate(918, 66)">
-    <rect width="246" height="142" rx="12" fill="#161B22" stroke="#22C55E" stroke-opacity="0.6" stroke-width="1.3"/>
-    <rect x="14" y="0" width="218" height="4" rx="2" fill="#22C55E"/>
-    <text x="20" y="34" font-family="Consolas, monospace" font-size="12" font-weight="700" fill="#4ADE80">04 · MONITOR</text>
-    <text x="20" y="60" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#F8FAFC">Zero-Daemon Run</text>
-    <text x="20" y="86" font-family="Segoe UI, sans-serif" font-size="12.5" fill="#94A3B8">• ABOVE_NORMAL priority</text>
-    <text x="20" y="106" font-family="Segoe UI, sans-serif" font-size="12.5" fill="#94A3B8">• Live CPU%, RAM, 88% alert</text>
-    <text x="20" y="126" font-family="Segoe UI, sans-serif" font-size="12.5" fill="#94A3B8">• Clean exit, zero orphans</text>
+  <!-- Stage 04 -->
+  <g transform="translate(912, 54)">
+    <rect width="252" height="122" rx="6" fill="#11161D" stroke="#30363D" stroke-width="1"/>
+    <text x="18" y="28" font-family="Consolas, SFMono-Regular, monospace" font-size="11" font-weight="600" fill="#D97736">04 / MONITOR</text>
+    <text x="18" y="52" font-family="Segoe UI, -apple-system, sans-serif" font-size="15" font-weight="600" fill="#F0F6FC">Foreground Run</text>
+    <text x="18" y="75" font-family="Segoe UI, -apple-system, sans-serif" font-size="12" fill="#8B949E">ABOVE_NORMAL process priority</text>
+    <text x="18" y="94" font-family="Segoe UI, -apple-system, sans-serif" font-size="12" fill="#8B949E">Live CPU, RAM, 88% memory alert</text>
+    <text x="18" y="113" font-family="Segoe UI, -apple-system, sans-serif" font-size="12" fill="#8B949E">Exits cleanly with Blender</text>
   </g>
 </svg>

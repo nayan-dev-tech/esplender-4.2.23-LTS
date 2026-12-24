@@ -1,27 +1,41 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320">
-  <rect width="1200" height="320" rx="14" fill="#0D1117" stroke="#30363D" stroke-width="1.5"/>
-  <!-- Window Header -->
-  <rect width="1200" height="40" rx="14" fill="#161B22"/>
-  <rect y="26" width="1200" height="14" fill="#161B22"/>
-  <line x1="0" y1="40" x2="1200" y2="40" stroke="#30363D" stroke-width="1"/>
-  <circle cx="24" cy="20" r="6" fill="#FF5F56"/>
-  <circle cx="44" cy="20" r="6" fill="#FFBD2E"/>
-  <circle cx="64" cy="20" r="6" fill="#27C93F"/>
-  <text x="600" y="25" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="12.5" font-weight="600" fill="#8B949E">esplender 4.2.23 LTS — Foreground Monitor (Zero Background Daemons)</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300">
+  <!-- Authentic Windows Terminal dark canvas -->
+  <rect width="1200" height="300" rx="8" fill="#0C0C0C"/>
+  <rect x="0.5" y="0.5" width="1199" height="299" rx="7.5" fill="none" stroke="#262C36" stroke-width="1"/>
 
-  <!-- Terminal Body -->
-  <g font-family="Cascadia Code, Consolas, SFMono-Regular, monospace" font-size="14">
-    <text x="32" y="74" fill="#38BDF8">PS C:\esplender&gt; <tspan fill="#F8FAFC">.\esplender.exe --probe</tspan></text>
-    <text x="32" y="102" fill="#8B949E">  CPU              : <tspan fill="#F8FAFC">Intel(R) Core(TM) i7-3770 CPU @ 3.40GHz</tspan> <tspan fill="#4ADE80">(8 threads | AVX=true F16C=true)</tspan></text>
-    <text x="32" y="124" fill="#8B949E">  RAM              : <tspan fill="#F8FAFC">8081 MB total</tspan> | <tspan fill="#38BDF8">4341 MB free</tspan></text>
-    <text x="32" y="146" fill="#8B949E">  Native OpenGL    : <tspan fill="#FBBF24">4.0.0 - Build 10.18.10.5161</tspan> (SSBO bindings: 0)  →  <tspan fill="#FB923C">auto-routing to Mesa3D</tspan></text>
-    <text x="32" y="168" fill="#8B949E">  Best Backend     : <tspan fill="#4ADE80" font-weight="700">Mesa3D llvmpipe (OpenGL 4.6 AVX)</tspan> · Tuned Threads: <tspan fill="#F8FAFC">6</tspan> · Cache: <tspan fill="#F8FAFC">969 MB</tspan></text>
+  <!-- Windows Terminal title/tab strip -->
+  <path d="M 1 8 Q 1 1 8 1 L 1192 1 Q 1199 1 1199 8 L 1199 36 L 1 36 Z" fill="#181818"/>
+  <line x1="0" y1="36" x2="1200" y2="36" stroke="#262626" stroke-width="1"/>
 
-    <text x="32" y="206" fill="#38BDF8">PS C:\esplender&gt; <tspan fill="#F8FAFC">.\esplender.exe</tspan></text>
-    <text x="32" y="232" fill="#A78BFA">  PID: 5816  |  Priority: ABOVE_NORMAL  |  Profile: ultra  |  Backend: Mesa3D llvmpipe (OpenGL 4.6 AVX)</text>
-    <rect x="30" y="248" width="1140" height="32" rx="6" fill="#162230" stroke="#22C55E" stroke-opacity="0.45" stroke-width="1"/>
-    <text x="46" y="269" fill="#4ADE80" font-weight="700">[esplender]</text>
-    <text x="150" y="269" fill="#F8FAFC">CPU  12.5%  |  RAM  279 MB (peak  343 MB)  |  SysRAM 49% (4093 MB free)  |  00:00:02</text>
-    <text x="32" y="302" fill="#64748B">  [esplender] Exited cleanly (code=0) | Peak RAM: 343 MB | Zero orphan processes.</text>
+  <!-- Active tab -->
+  <path d="M 12 12 Q 12 7 17 7 L 236 7 Q 241 7 241 12 L 241 36 L 12 36 Z" fill="#0C0C0C"/>
+  <text x="26" y="26" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="11.5" font-weight="700" fill="#8B949E">&gt;_</text>
+  <text x="50" y="26" font-family="Segoe UI, -apple-system, sans-serif" font-size="12" fill="#E6EDF3">Windows PowerShell</text>
+
+  <!-- Right-side subtle caption text & Windows minimize/maximize/close controls -->
+  <text x="1032" y="25" text-anchor="end" font-family="Consolas, SFMono-Regular, monospace" font-size="11" fill="#6E7681">esplender --probe / foreground monitor</text>
+  <g stroke="#8B949E" stroke-width="1" fill="none">
+    <line x1="1076" y1="20" x2="1088" y2="20"/>
+    <rect x="1118" y="14" width="10" height="10"/>
+    <line x1="1158" y1="14" x2="1168" y2="24"/>
+    <line x1="1168" y1="14" x2="1158" y2="24"/>
+  </g>
+
+  <!-- Terminal body -->
+  <g font-family="Cascadia Mono, Consolas, SFMono-Regular, Menlo, monospace" font-size="13">
+    <text x="28" y="68" fill="#8B949E">PS C:\esplender&gt; <tspan fill="#F2F2F2">.\esplender.exe --probe</tspan></text>
+    <text x="28" y="94" fill="#767676">  CPU             : <tspan fill="#E6EDF3">Intel(R) Core(TM) i7-3770 CPU @ 3.40GHz</tspan> (8 threads | AVX=true F16C=true)</text>
+    <text x="28" y="116" fill="#767676">  RAM             : <tspan fill="#E6EDF3">8081 MB total</tspan> | 4341 MB free</text>
+    <text x="28" y="138" fill="#767676">  Native OpenGL   : <tspan fill="#CCCCCC">4.0.0 - Build 10.18.10.5161</tspan> (SSBO bindings: 0)  ->  Mesa3D fallback</text>
+    <text x="28" y="160" fill="#767676">  Selected        : <tspan fill="#D97736">Mesa3D llvmpipe (OpenGL 4.6 AVX)</tspan> | Threads: 6 | Cache: 969 MB</text>
+
+    <text x="28" y="198" fill="#8B949E">PS C:\esplender&gt; <tspan fill="#F2F2F2">.\esplender.exe</tspan></text>
+    <text x="28" y="222" fill="#767676">  PID: 5816  |  Priority: ABOVE_NORMAL  |  Profile: ultra  |  Backend: llvmpipe (6T)</text>
+
+    <rect x="26" y="236" width="1148" height="28" rx="3" fill="#161616" stroke="#262626" stroke-width="1"/>
+    <text x="40" y="255" fill="#D97736">[esplender]</text>
+    <text x="136" y="255" fill="#E6EDF3">CPU  12.5%  |  RAM  279 MB (peak  343 MB)  |  SysRAM 49% (4093 MB free)  |  00:00:02</text>
+
+    <text x="28" y="284" fill="#6E7681">  [esplender] Exited cleanly (code=0) | Peak RAM: 343 MB | Orphan processes: 0</text>
   </g>
 </svg>
