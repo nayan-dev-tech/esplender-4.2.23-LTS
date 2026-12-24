@@ -1,108 +1,147 @@
-<p align="center">
-  <a href="https://github.com/nayan-dev-tech/esplender-4.2.23-LTS">
-    <img src="assets/banner.svg" alt="esplender 4.2.23 LTS" width="100%"/>
-  </a>
+<div align="center">
+
+<a href="https://github.com/nayan-dev-tech/esplender-4.2.23-LTS">
+  <img src="assets/banner.svg" alt="esplender 4.2.23 LTS Banner" width="100%"/>
+</a>
+
+<br/><br/>
+
+[![Release](https://img.shields.io/github/v/release/nayan-dev-tech/esplender-4.2.23-LTS?style=for-the-badge&color=F5792A&labelColor=161B22&logo=github)](https://github.com/nayan-dev-tech/esplender-4.2.23-LTS/releases/latest)
+[![CI](https://img.shields.io/github/actions/workflow/status/nayan-dev-tech/esplender-4.2.23-LTS/ci.yml?branch=main&style=for-the-badge&label=BUILD&color=22C55E&labelColor=161B22)](https://github.com/nayan-dev-tech/esplender-4.2.23-LTS/actions)
+[![Rust](https://img.shields.io/badge/RUST-100%25%20%C2%B7%200%20CRATES-FB923C?style=for-the-badge&labelColor=161B22&logo=rust&logoColor=white)](https://www.rust-lang.org/)
+[![Platform](https://img.shields.io/badge/WINDOWS-10%20%7C%2011%20x64-38BDF8?style=for-the-badge&labelColor=161B22&logo=windows&logoColor=white)](https://github.com/nayan-dev-tech/esplender-4.2.23-LTS/releases/latest)
+[![License](https://img.shields.io/github/license/nayan-dev-tech/esplender-4.2.23-LTS?style=for-the-badge&color=A78BFA&labelColor=161B22)](LICENSE)
+[![Stars](https://img.shields.io/github/stars/nayan-dev-tech/esplender-4.2.23-LTS?style=for-the-badge&color=FACC15&labelColor=161B22)](https://github.com/nayan-dev-tech/esplender-4.2.23-LTS/stargazers)
+
+<h3>
+  <a href="https://github.com/nayan-dev-tech/esplender-4.2.23-LTS/releases/latest"><strong>⬇ Download Release</strong></a>
+  &nbsp;&nbsp;•&nbsp;&nbsp;
+  <a href="#-benchmarks">Benchmarks</a>
+  &nbsp;&nbsp;•&nbsp;&nbsp;
+  <a href="#-quick-start">Quick Start</a>
+  &nbsp;&nbsp;•&nbsp;&nbsp;
+  <a href="#-how-it-works">Architecture</a>
+  &nbsp;&nbsp;•&nbsp;&nbsp;
+  <a href="#-faq">FAQ</a>
+</h3>
+
+<p>
+  <strong>Blender 4.2.23 LTS requires OpenGL 4.3+ and &gt;8 SSBO bindings.</strong><br/>
+  <code>esplender</code> detects your hardware automatically and runs Blender smoothly on <em>both</em> modern GPUs and legacy PCs (like Intel HD 4000) — with zero Windows <code>System32</code> edits and zero background daemons.
 </p>
 
-<p align="center">
-  <a href="https://github.com/nayan-dev-tech/esplender-4.2.23-LTS/releases/latest"><img src="https://img.shields.io/github/v/release/nayan-dev-tech/esplender-4.2.23-LTS?style=flat-square&label=release&color=D97736&labelColor=161B22" alt="Release"/></a>
-  <a href="https://github.com/nayan-dev-tech/esplender-4.2.23-LTS/actions"><img src="https://img.shields.io/github/actions/workflow/status/nayan-dev-tech/esplender-4.2.23-LTS/ci.yml?branch=main&style=flat-square&label=ci&color=30363D&labelColor=161B22" alt="CI"/></a>
-  <img src="https://img.shields.io/badge/rust-std%20only-30363D?style=flat-square&labelColor=161B22" alt="Rust std only"/>
-  <img src="https://img.shields.io/badge/platform-windows%20x64-30363D?style=flat-square&labelColor=161B22" alt="Windows x64"/>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/nayan-dev-tech/esplender-4.2.23-LTS?style=flat-square&label=license&color=30363D&labelColor=161B22" alt="License"/></a>
-</p>
+</div>
+
+---
+
+## ✨ Highlights
+
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <h4>🦀 100% Pure Rust, Zero Crates</h4>
+      Compiles straight from <code>std</code> + direct Win32 FFI into a <strong>363 KB</strong> native binary with LTO &amp; <code>strip = true</code>. No dependency bloat, no supply-chain noise.
+    </td>
+    <td width="33%" valign="top">
+      <h4>🚀 4.90× Faster Viewport Orbit</h4>
+      Empirically tuned across real Blender 4.2 renders: jumps Solid Orbit from <strong>4.98 FPS → 24.42 FPS</strong> on Intel HD 4000 + i7-3770, and EEVEE Next from <strong>44.22 s → 13.54 s</strong>.
+    </td>
+    <td width="33%" valign="top">
+      <h4>🧠 Smart Auto-Detection</h4>
+      Probes the real system OpenGL driver (<code>LOAD_LIBRARY_SEARCH_SYSTEM32</code>). Modern GPUs use native hardware; legacy GPUs auto-fetch official Mesa3D.
+    </td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top">
+      <h4>🛡️ Anti-Cheat &amp; OS Safe</h4>
+      Strictly user-mode inside its own folder. Never touches <code>C:\Windows\System32</code>, kernel drivers, Secure Boot, or Riot Vanguard (<code>vgk.sys</code>).
+    </td>
+    <td width="33%" valign="top">
+      <h4>📦 Fully Isolated Separate App</h4>
+      Own <code>config/</code>, <code>scripts/</code>, <code>datafiles/</code>, and shader <code>cache/</code>. Your standard Blender 4.2 install and preferences stay completely untouched.
+    </td>
+    <td width="33%" valign="top">
+      <h4>📊 Zero-Daemon Live Monitor</h4>
+      Launches Blender at <code>ABOVE_NORMAL</code> priority, tracks live CPU%, RAM, Peak RAM &amp; alerts at <strong>≥88%</strong> system RAM. Exits cleanly the instant Blender closes.
+    </td>
+  </tr>
+</table>
+
+---
+
+## 📊 Benchmarks
 
 <p align="center">
-  <a href="https://github.com/nayan-dev-tech/esplender-4.2.23-LTS/releases/latest">Releases</a>
-  &nbsp;&middot;&nbsp;
-  <a href="#benchmarks">Benchmarks</a>
-  &nbsp;&middot;&nbsp;
-  <a href="#quick-start">Quick Start</a>
-  &nbsp;&middot;&nbsp;
-  <a href="#architecture">Architecture</a>
-  &nbsp;&middot;&nbsp;
-  <a href="#cli-reference">CLI</a>
-  &nbsp;&middot;&nbsp;
-  <a href="#faq">FAQ</a>
+  <img src="assets/benchmarks.svg" alt="esplender 4.2.23 LTS Real-World Benchmarks" width="100%"/>
+</p>
+
+<details>
+<summary><strong>View full raw benchmark table (reproducible via <code>--bench-compare</code>)</strong></summary>
+
+<br/>
+
+Tested on **Intel Core i7-3770** (4C/8T · AVX · F16C) · **Intel HD Graphics 4000** · **8 GB RAM** · **Windows 11 Pro Build 26200** · Resolution **640×360**:
+
+| Configuration | 3D Viewport Solid Orbit | Workbench | EEVEE Next | Cycles CPU + OIDN (16 spp) | Total Suite |
+|---|---:|---:|---:|---:|---:|
+| Stock Blender 4.2.23 (`D3D12 WARP`) | 4.98 FPS *(200.69 ms)* | 0.52 s | 44.22 s | 5.77 s | 65.80 s |
+| `esplender balanced` (`D3D12 WARP`) | 12.20 FPS *(82.00 ms)* | **0.50 s** | 17.33 s | 5.53 s | **30.97 s** |
+| `esplender ultra` (`D3D12 WARP`) | 11.78 FPS *(84.87 ms)* | 0.73 s | **13.54 s** *(3.27×)* | 5.50 s | **27.61 s** |
+| **`esplender ultra` (`llvmpipe 6T`)** ★ | **24.42 FPS *(40.95 ms)*** *(4.90×)* | 1.58 s | 31.07 s | **5.44 s** | 48.49 s |
+
+> **Why two Mesa backends?** Direct LLVMpipe AVX JIT eliminates D3D12 runtime overhead per frame swap (**2× faster Solid viewport orbit**), while Microsoft's WARP DXIL compiler accelerates heavy **EEVEE Next** shaders (**2.3× faster renders**). Default is `llvmpipe` for smooth modeling; switch anytime with `--backend d3d12`.
+
+</details>
+
+---
+
+## 🖥️ Live Terminal Preview
+
+<p align="center">
+  <img src="assets/terminal-demo.svg" alt="esplender 4.2.23 LTS Live Foreground Monitor" width="100%"/>
 </p>
 
 ---
 
-**esplender 4.2.23 LTS** is a zero-dependency Rust launcher, hardware probe, viewport optimizer, and foreground resource monitor for [Blender 4.2.23 LTS](https://www.blender.org/download/lts/4-2/) on Windows 10/11 (x64).
-
-Blender 4.2 requires OpenGL 4.3+ and more than 8 shader storage buffer (SSBO) bindings. Older GPUs such as Intel HD Graphics 4000 fail to launch it natively. `esplender` probes the real system OpenGL driver via `LOAD_LIBRARY_SEARCH_SYSTEM32`, routes modern GPUs directly to native hardware, and provisions an isolated Mesa3D backend (`llvmpipe` or `d3d12` WARP) on legacy systems — without modifying `C:\Windows\System32`, kernel drivers, or Secure Boot.
-
-## Design Goals
-
-| Property | Detail |
-|---|---|
-| **Zero external crates** | Pure Rust `std` + direct Win32 FFI. Compiles with LTO and `strip = true` to a **363 KB** executable. |
-| **Isolated runtime** | Uses its own `config/`, `scripts/`, `datafiles/`, and shader `cache/`. Existing Blender installations stay untouched. |
-| **Hardware-adaptive** | Selects native GPU or Mesa3D automatically and scales thread count, cache limits, and undo budgets to host RAM. |
-| **OS and anti-cheat safe** | Strictly user-mode. Never edits `System32`, driver signing, Secure Boot, or kernel anti-cheat (e.g., `vgk.sys`). |
-| **No background daemon** | Launches Blender at `ABOVE_NORMAL` priority, displays live CPU/RAM metrics in the foreground, and exits when Blender closes. |
-| **Full Blender parity** | Modeling, Sculpting, Geometry Nodes, Rigging, EEVEE Next, Cycles + OIDN, Grease Pencil, Compositor, and add-ons remain intact. |
-
-## Benchmarks
+## 🔧 How It Works
 
 <p align="center">
-  <img src="assets/benchmarks.svg" alt="esplender 4.2.23 LTS benchmark results" width="100%"/>
+  <img src="assets/architecture.svg" alt="esplender 4.2.23 LTS Architecture Pipeline" width="100%"/>
 </p>
 
-Measured on **Intel Core i7-3770** (4C/8T, AVX, F16C), **Intel HD Graphics 4000**, **8 GB RAM**, **Windows 11 Pro Build 26200**, resolution **640x360**. Reproduce on your own machine with `--bench-compare`.
+### Stock Blender vs `esplender 4.2.23 LTS`
 
-| Configuration | Viewport Solid Orbit | Workbench | EEVEE Next | Cycles CPU + OIDN (16 spp) | Total Suite |
-|---|---:|---:|---:|---:|---:|
-| Stock Blender 4.2.23 (`D3D12 WARP`) | 4.98 FPS *(200.69 ms)* | 0.52 s | 44.22 s | 5.77 s | 65.80 s |
-| `esplender balanced` (`D3D12 WARP`) | 12.20 FPS *(82.00 ms)* | **0.50 s** | 17.33 s | 5.53 s | 30.97 s |
-| `esplender ultra` (`D3D12 WARP`) | 11.78 FPS *(84.87 ms)* | 0.73 s | **13.54 s** *(3.27x)* | 5.50 s | **27.61 s** |
-| `esplender ultra` (`llvmpipe 6T`, default) | **24.42 FPS** *(40.95 ms, 4.90x)* | 1.58 s | 31.07 s | **5.44 s** | 48.49 s |
-
-**Why two Mesa3D backends:** Direct `llvmpipe` AVX JIT avoids D3D12 runtime overhead per frame swap (`2x` faster Solid viewport orbit), while Microsoft WARP's DXIL compiler accelerates complex EEVEE Next shaders (`2.3x` faster renders). Default is `llvmpipe` for responsive modeling; switch anytime with `--backend d3d12`.
-
-## Terminal Output
-
-<p align="center">
-  <img src="assets/terminal-demo.svg" alt="esplender terminal probe and foreground monitor" width="100%"/>
-</p>
-
-## Architecture
-
-<p align="center">
-  <img src="assets/architecture.svg" alt="esplender four-stage execution pipeline" width="100%"/>
-</p>
-
-| Capability | Stock Blender 4.2.23 | `esplender 4.2.23 LTS` |
+| Capability | Stock Blender 4.2.23 LTS | `esplender 4.2.23 LTS` |
 |---|:---:|:---:|
-| Launches on legacy GPUs (e.g., Intel HD 4000) | No | Yes (auto Mesa3D) |
-| Native OpenGL 4.3+ on modern GPUs | Yes | Yes (auto-detected) |
-| Viewport and memory tuned to host RAM | Manual | Automatic (`ultra` / `balanced` / `quality`) |
-| Foreground CPU, RAM, and 88% freeze warning | No | Yes (zero daemons) |
-| Integrated orbit FPS & render benchmark | No | Yes (`--bench`, `--bench-compare`) |
-| Existing Blender preferences unaffected | N/A | Yes (isolated runtime) |
+| Runs on legacy GPUs (e.g., Intel HD 4000) | ❌ Refuses to launch | ✅ Auto Mesa3D setup |
+| Full speed on modern NVIDIA / AMD / Arc GPUs | ✅ | ✅ Native GL 4.3+ auto-detected |
+| 3D Viewport & memory auto-tuned to host RAM | ❌ | ✅ Dynamic `ultra` / `balanced` / `quality` |
+| Real-time CPU / RAM / freeze-prevention alert | ❌ | ✅ Foreground live monitor (0 daemons) |
+| Built-in Viewport Orbit FPS benchmark | ❌ | ✅ `--bench` & `--bench-compare` |
+| Standard Blender config & features preserved | — | ✅ 100% isolated, zero missing features |
 
-## Quick Start
+---
 
-### Pre-built binary
+## 🚀 Quick Start
+
+### 1. Pre-Built Binary *(Recommended — No Rust Needed)*
 
 1. Install official **Blender 4.2.23 LTS** from [blender.org](https://www.blender.org/download/lts/4-2/).
-2. Download `esplender-4.2.23-LTS-windows-x64.exe` and `SHA256SUMS.txt` from [Releases](https://github.com/nayan-dev-tech/esplender-4.2.23-LTS/releases/latest).
-3. Place the executable in a dedicated directory (for example `C:\esplender\`) and run:
+2. Grab `esplender-4.2.23-LTS-windows-x64.exe` from [**Releases**](https://github.com/nayan-dev-tech/esplender-4.2.23-LTS/releases/latest) *(SHA-256 verified via `SHA256SUMS.txt`)*.
+3. Put it in its own folder (e.g., `C:\esplender\`) and run:
 
 ```powershell
-# Inspect CPU, RAM, GPU, and native OpenGL / SSBO support
+# 1. Inspect your CPU, RAM, GPU & native OpenGL / SSBO support
 .\esplender-4.2.23-LTS-windows-x64.exe --probe
 
-# Deploy isolated backend, apply profile, and create a Desktop shortcut
+# 2. Run isolated first-time setup & create Desktop shortcut
 .\esplender-4.2.23-LTS-windows-x64.exe --setup --profile ultra --create-shortcut --no-launch
 
-# Launch Blender through esplender with live foreground monitoring
+# 3. Launch esplender 4.2.23 LTS (or double-click the Desktop shortcut!)
 .\esplender-4.2.23-LTS-windows-x64.exe
 ```
 
-### Build from source
-
-Requires the stable Rust toolchain (`rustc` / `cargo`, MSVC target on Windows).
+### 2. Build from Source
 
 ```powershell
 git clone https://github.com/nayan-dev-tech/esplender-4.2.23-LTS.git
@@ -112,66 +151,97 @@ cargo build --release
 # Output: target\release\esplender.exe (~363 KB)
 ```
 
-## Profiles
+---
 
-| Profile | Viewport Tex Limit | AA / Aniso / Outline / Cavity | EEVEE Next TAA (VP / Render) | Shadow Pool | Cache / Undo | Target Hardware |
+## 🎛️ Optimization Profiles
+
+| Profile | Viewport Tex Limit | AA / Aniso / Outline / Cavity | EEVEE Next TAA (VP / Render) | Shadow Pool | Memory Cache / Undo | Best For |
 |---|---:|---|---|---:|---|---|
-| `ultra` | `1024` | Off / Off / Off / Off (MatCap) | `4` / `8` (no RT) | `64 MB` | `8%` / `4%` (24 steps) | Intel HD 4000, 8 GB RAM, max FPS |
-| `balanced` | `2048` (SW) / Off (HW) | Adaptive | `8` / `16` (SW), `16` / `32` (HW) | `128-256 MB` | `12%` / `6%` (32 steps) | Everyday modeling and rendering |
-| `quality` | `4096` (SW) / Off (HW) | FXAA / 8x MSAA (HW) | `16` / `32` (SW), `32` / `64` (HW) | `256-512 MB` | `20%` / `10%` (48 steps) | Modern discrete GPUs |
+| **`ultra`** | `1024` | Off / Off / Off / Off *(MatCap)* | `4` / `8` *(no RT)* | `64 MB` | `8%` / `4%` *(24 steps)* | Intel HD 4000, 8 GB RAM, max FPS |
+| **`balanced`** | `2048` *(SW)* / Off *(HW)* | Smart per GPU | `8` / `16` *(SW)* · `16` / `32` *(HW)* | `128–256 MB` | `12%` / `6%` *(32 steps)* | Everyday modeling + clean renders |
+| **`quality`** | `4096` *(SW)* / Off *(HW)* | FXAA / 8× MSAA *(HW)* | `16` / `32` *(SW)* · `32` / `64` *(HW)* | `256–512 MB` | `20%` / `10%` *(48 steps)* | Modern discrete GPUs |
 
-## Device Compatibility
+---
 
-| Hardware Class | Selected Backend | Subdivision & Cycles |
+## 🌍 Multi-Device Support Matrix
+
+| Device / GPU Class | Auto-Selected Backend | Subdivision & Cycles |
 |---|---|---|
-| NVIDIA GTX/RTX, AMD RX, Intel Arc, Haswell+ (`GL >= 4.3`, `>8 SSBOs`) | Native GPU OpenGL 4.3+ | GPU Subdivision + GPU Cycles (OptiX / CUDA / HIP / oneAPI) |
-| Intel HD 4000, legacy iGPUs, VMs, RDP (`GL < 4.3` or `<=8 SSBOs`) | Mesa3D `llvmpipe` (`threads - 2`, AVX) | CPU OpenSubdiv + Cycles CPU + OIDN (optional `--backend d3d12`) |
+| **NVIDIA GTX/RTX · AMD RX · Intel Arc · Haswell+** *(GL ≥ 4.3, >8 SSBOs)* | **Native GPU OpenGL 4.3+** | GPU Subdivision + GPU Cycles (OptiX/CUDA/HIP/oneAPI) |
+| **Intel HD 4000 · Legacy iGPUs · VMs · RDP** *(GL < 4.3 or ≤8 SSBOs)* | **Mesa3D `llvmpipe`** *(threads−2 AVX)* | CPU OpenSubdiv + Cycles CPU + OIDN · Optional `--backend d3d12` for faster EEVEE Next |
 
-## CLI Reference
+---
 
-| Flag | Purpose |
+## 📖 CLI Reference & Common Recipes
+
+<details>
+<summary><strong>Click to expand full CLI flags & examples</strong></summary>
+
+<br/>
+
+| Flag | Description |
 |---|---|
 | `--probe` | Print CPU, SIMD, RAM, GPU, and native OpenGL / SSBO compatibility report |
-| `--setup` | Deploy backend into isolated `runtime/` and write tuned `userpref.blend` / `startup.blend` |
-| `--profile ultra\|balanced\|quality` | Select viewport and render tuning profile |
-| `--backend auto\|native\|d3d12\|llvmpipe` | Override automatic graphics backend detection |
-| `--threads <N>` | Override `llvmpipe` worker thread count |
-| `--blender <path>` | Specify a custom `blender.exe` location |
-| `--bench` | Run Viewport Solid Orbit FPS, Workbench, EEVEE Next, and Cycles OIDN benchmark |
-| `--bench-compare` | Compare stock `--factory-startup` against the active `esplender` configuration |
+| `--setup` | Deploy selected backend (isolated) & save optimized `userpref.blend` / `startup.blend` |
+| `--profile ultra\|balanced\|quality` | Select viewport & render tuning profile |
+| `--backend auto\|native\|d3d12\|llvmpipe` | Force a specific graphics backend |
+| `--threads <N>` | Override `llvmpipe` thread count (auto-tuned by default) |
+| `--blender <path>` | Point to a custom `blender.exe` installation |
+| `--bench` | Run live 3D Viewport Orbit FPS + Workbench + EEVEE Next + Cycles OIDN benchmark |
+| `--bench-compare` | Side-by-side stock `--factory-startup` vs tuned `esplender` benchmark |
 | `--create-shortcut` | Create `esplender 4.2.23 LTS.lnk` on the Windows Desktop |
-| `--no-launch` | Complete setup without starting the Blender GUI |
+| `--no-launch` | Run setup/actions without launching Blender GUI |
 
 ```powershell
-# Switch to D3D12 WARP (~3.3x faster EEVEE Next renders on legacy GPUs)
+# Switch to D3D12 WARP (~3.3× faster EEVEE Next renders on legacy GPUs)
 .\esplender.exe --setup --profile ultra --backend d3d12
 
-# Switch back to llvmpipe (~4.9x faster Solid viewport orbit)
+# Switch back to llvmpipe (~4.9× faster Solid viewport orbit FPS)
 .\esplender.exe --setup --profile ultra --backend llvmpipe
 
-# Launch a specific project file with live foreground monitoring
+# Open a .blend project directly with live foreground monitoring
 .\esplender.exe "D:\Projects\scene.blend"
 ```
 
-## FAQ
+</details>
 
-**Is the entire application written in Rust?**
-All `esplender` application logic (`src/*.rs`) is pure Rust with zero external crates. The embedded preference-tuning script runs inside Blender as Python (required by Blender's API), archive extraction/shortcuts invoke built-in Windows PowerShell and `tar.exe`, and Blender 4.2.23 LTS itself remains the upstream C/C++/Python engine.
+---
 
-**Are any Blender features removed?**
-No. Profiles only adjust viewport, shading, cache, and render defaults, all of which remain editable inside Blender or via `--profile`.
+## ❓ FAQ
 
-**Why are Blender and Mesa3D binaries excluded from the repository?**
-`runtime/` and compiled artifacts are gitignored to keep the repository small and clean. `esplender` locates your installed Blender binary and fetches official Mesa3D builds from [`pal1000/mesa-dist-win`](https://github.com/pal1000/mesa-dist-win) only when the host GPU requires a fallback.
+<details>
+<summary><strong>Is everything written in Rust?</strong></summary>
+<p>Every line of <code>esplender</code>'s own application code (<code>src/*.rs</code>) is <strong>100% pure Rust with zero external crates</strong>. Blender's settings script is embedded Python (because Blender's API is Python), Mesa3D downloads use built-in Windows PowerShell + <code>tar.exe</code>, and Blender 4.2.23 LTS itself remains the official C/C++/Python engine.</p>
+</details>
 
-**Is it safe with Windows 11, Secure Boot, and Riot Vanguard?**
-Yes. All files stay inside the application directory in user mode. No system files, drivers, or boot settings are modified.
+<details>
+<summary><strong>Is anything missing compared to standard Blender 4.2.23 LTS?</strong></summary>
+<p><strong>No.</strong> Modeling, Sculpting, Geometry Nodes, Rigging, Animation, Grease Pencil, Compositor, Video Sequencer, Scripting, EEVEE Next, Cycles + OpenImageDenoise, and all add-ons/formats remain 100% intact. Profiles only adjust viewport/render defaults, which you can change anytime inside Blender or via <code>--profile</code>.</p>
+</details>
 
-## Project Documentation
+<details>
+<summary><strong>Is it safe with Windows 11, Secure Boot, and Riot Vanguard?</strong></summary>
+<p><strong>Yes.</strong> Strictly user-mode inside its own folder. Zero <code>System32</code> edits, zero kernel drivers, zero Secure Boot or test-signing changes.</p>
+</details>
 
-- [CONTRIBUTING.md](CONTRIBUTING.md) — contribution guidelines
-- [SECURITY.md](SECURITY.md) — security reporting policy
-- [CHANGELOG.md](CHANGELOG.md) — release notes
-- [LICENSE](LICENSE) — GNU General Public License v3.0 or later
+<details>
+<summary><strong>Why aren't <code>blender.exe</code> or Mesa DLLs inside this Git repository?</strong></summary>
+<p>To keep the repository fast, lightweight, and within GitHub's 100 MB file limit, <code>runtime/</code> and compiled binaries are excluded via <code>.gitignore</code>. Each user's <code>esplender.exe</code> auto-discovers Blender and downloads official Mesa3D releases only when their GPU needs it.</p>
+</details>
 
-<sub>Blender is a registered trademark of the Blender Foundation. Mesa3D binaries are sourced directly from <code>pal1000/mesa-dist-win</code>.</sub>
+---
+
+## 🤝 Contributing, Security & License
+
+- Contributions welcome → [CONTRIBUTING.md](CONTRIBUTING.md)
+- Security policy → [SECURITY.md](SECURITY.md)
+- Release history → [CHANGELOG.md](CHANGELOG.md)
+- License → **GNU GPL v3.0 or later** ([LICENSE](LICENSE))
+
+*Blender is a registered trademark of the Blender Foundation. Mesa3D binaries are fetched directly from [`pal1000/mesa-dist-win`](https://github.com/pal1000/mesa-dist-win).*
+
+<br/>
+
+<div align="center">
+  <strong>If <code>esplender</code> made Blender smooth on your PC, consider giving it a ⭐ on GitHub!</strong>
+</div>
