@@ -1,0 +1,41 @@
+name: Release esplender 4.2.23 LTS
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install stable Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Run unit tests
+        run: cargo test --release
+
+      - name: Build release binary
+        run: cargo build --release
+
+      - name: Package asset & SHA256
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item "target\release\esplender.exe" "dist\esplender-4.2.23-LTS-windows-x64.exe" -Force
+          $hash = (Get-FileHash "dist\esplender-4.2.23-LTS-windows-x64.exe" -Algorithm SHA256).Hash
+          "$hash  esplender-4.2.23-LTS-windows-x64.exe" | Set-Content "dist\SHA256SUMS.txt" -Encoding ASCII
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/esplender-4.2.23-LTS-windows-x64.exe
+            dist/SHA256SUMS.txt
+          generate_release_notes: true

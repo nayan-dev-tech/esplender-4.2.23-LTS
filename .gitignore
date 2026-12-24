@@ -1,0 +1,23 @@
+# Rust build outputs
+/target/
+Cargo.lock
+
+# Local runtime (never commit Blender binaries, Mesa DLLs, user configs, or caches)
+/runtime/
+/esplender_data/
+*.dll
+*.exe
+*.msi
+*.7z
+*.zip
+*.blend
+*.blend1
+*.png
+*.log
+*.lnk
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

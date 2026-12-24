@@ -1,0 +1,21 @@
+[package]
+name = "esplender"
+version = "4.2.23"
+edition = "2021"
+description = "Cross-device 100% Rust launcher, OpenGL/D3D12/Mesa3D auto-setup, anti-lag viewport FPS optimizer, and zero-daemon live monitor for Blender 4.2.23 LTS."
+license = "GPL-3.0-or-later"
+authors = ["nayan-dev-tech"]
+repository = "https://github.com/nayan-dev-tech/esplender-4.2.23-LTS"
+keywords = ["blender", "opengl", "mesa3d", "windows", "optimizer"]
+categories = ["command-line-utilities", "rendering", "os::windows-apis"]
+
+[[bin]]
+name = "esplender"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
