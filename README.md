@@ -124,21 +124,22 @@ Tested on **Intel Core i7-3770** (4C/8T · AVX · F16C) · **Intel HD Graphics 4
 
 ## 🚀 Quick Start
 
-### 1. Pre-Built Binary *(Recommended — No Rust Needed)*
+### 1. One-Click Standalone App *(Recommended — No Separate Blender Install!)*
 
-1. Install official **Blender 4.2.23 LTS** from [blender.org](https://www.blender.org/download/lts/4-2/).
-2. Grab `esplender-4.2.23-LTS-windows-x64.exe` from [**Releases**](https://github.com/nayan-dev-tech/esplender-4.2.23-LTS/releases/latest) *(SHA-256 verified via `SHA256SUMS.txt`)*.
-3. Put it in its own folder (e.g., `C:\esplender\`) and run:
+1. Download **`esplender-4.2.23-LTS-windows-x64.exe`** from [**Releases**](https://github.com/nayan-dev-tech/esplender-4.2.23-LTS/releases/latest) *(SHA-256 verified via `SHA256SUMS.txt`)*.
+2. **Double-click it!** That's it — zero PowerShell commands, zero admin prompt, zero separate Blender install needed.
+
+On first launch, `esplender` automatically:
+- Installs itself cleanly into `%LOCALAPPDATA%\esplender-4.2.23-LTS\` *(or stays portable if placed in a custom folder like `C:\esplender\`)*
+- Downloads the official **Blender 4.2.23 LTS** portable archive *(~365 MB, one-time, SHA-256 verified)* straight into its isolated `runtime\` folder
+- Probes your GPU/OpenGL/SSBO support and fetches official **Mesa3D** automatically if your GPU needs it
+- Picks the optimal profile (`ultra` for legacy/≤10 GB RAM PCs, `balanced` otherwise)
+- Creates **Desktop** & **Start Menu** shortcuts (`esplender 4.2.23 LTS`) and opens straight into Blender!
+
+Every launch after that starts directly in under 1 second. To remove everything cleanly anytime, run:
 
 ```powershell
-# 1. Inspect your CPU, RAM, GPU & native OpenGL / SSBO support
-.\esplender-4.2.23-LTS-windows-x64.exe --probe
-
-# 2. Run isolated first-time setup & create Desktop shortcut
-.\esplender-4.2.23-LTS-windows-x64.exe --setup --profile ultra --create-shortcut --no-launch
-
-# 3. Launch esplender 4.2.23 LTS (or double-click the Desktop shortcut!)
-.\esplender-4.2.23-LTS-windows-x64.exe
+.\esplender-4.2.23-LTS-windows-x64.exe --uninstall
 ```
 
 ### 2. Build from Source
@@ -189,8 +190,10 @@ cargo build --release
 | `--blender <path>` | Point to a custom `blender.exe` installation |
 | `--bench` | Run live 3D Viewport Orbit FPS + Workbench + EEVEE Next + Cycles OIDN benchmark |
 | `--bench-compare` | Side-by-side stock `--factory-startup` vs tuned `esplender` benchmark |
-| `--create-shortcut` | Create `esplender 4.2.23 LTS.lnk` on the Windows Desktop |
+| `--create-shortcut` | Create `esplender 4.2.23 LTS.lnk` on Desktop & Start Menu |
+| `--no-shortcut` | Skip automatic shortcut creation on first run |
 | `--no-launch` | Run setup/actions without launching Blender GUI |
+| `--uninstall` | Remove shortcuts and isolated `runtime/` files cleanly |
 
 ```powershell
 # Switch to D3D12 WARP (~3.3× faster EEVEE Next renders on legacy GPUs)
@@ -226,7 +229,7 @@ cargo build --release
 
 <details>
 <summary><strong>Why aren't <code>blender.exe</code> or Mesa DLLs inside this Git repository?</strong></summary>
-<p>To keep the repository fast, lightweight, and within GitHub's 100 MB file limit, <code>runtime/</code> and compiled binaries are excluded via <code>.gitignore</code>. Each user's <code>esplender.exe</code> auto-discovers Blender and downloads official Mesa3D releases only when their GPU needs it.</p>
+<p>To keep the repository fast, lightweight, and within GitHub's 100 MB file limit, <code>runtime/</code> and compiled binaries are excluded via <code>.gitignore</code>. On first launch, <code>esplender-4.2.23-LTS-windows-x64.exe</code> automatically downloads official SHA-256-verified Blender 4.2.23 LTS (and Mesa3D only when your GPU needs it) into its own isolated folder — zero manual install required.</p>
 </details>
 
 ---
