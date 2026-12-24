@@ -103,7 +103,7 @@ Tested on **Intel Core i7-3770** (4C/8T · AVX · F16C) · **Intel HD Graphics 4
 
 ---
 
-## ⚙️ How It Works
+## 🔧 How It Works
 
 <p align="center">
   <img src="assets/architecture.svg" alt="esplender 4.2.23 LTS Architecture Pipeline" width="100%"/>
