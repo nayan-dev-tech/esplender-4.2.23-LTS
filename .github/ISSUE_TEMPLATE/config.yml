@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Download Latest Release
+    url: https://github.com/nayan-dev-tech/esplender-4.2.23-LTS/releases/latest
+    about: Grab the pre-built Windows x64 binary and SHA-256 checksums.
+  - name: Read the FAQ & Benchmarks
+    url: https://github.com/nayan-dev-tech/esplender-4.2.23-LTS#readme
+    about: Check compatibility, profiles, and benchmark methodology before opening an issue.
