@@ -33,7 +33,7 @@ jobs:
           "$hash  esplender-4.2.23-LTS-windows-x64.exe" | Set-Content "dist\SHA256SUMS.txt" -Encoding ASCII
 
       - name: Publish GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: |
             dist/esplender-4.2.23-LTS-windows-x64.exe
