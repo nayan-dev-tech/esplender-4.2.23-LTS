@@ -5,10 +5,13 @@
 use std::env;
 use std::fs;
 use std::io::{self, Write};
+use std::os::windows::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use crate::hardware::{HardwareReport, Profile};
+
+const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
 pub const APP_NAME: &str = "esplender 4.2.23 LTS";
 pub const APP_DIR_NAME: &str = "esplender-4.2.23-LTS";
@@ -134,6 +137,7 @@ fn windows_downloads_dirs() -> Vec<PathBuf> {
             "/v",
             "{374DE290-123F-4565-9164-39C4925E467B}",
         ])
+        .creation_flags(CREATE_NO_WINDOW)
         .output()
     {
         let text = String::from_utf8_lossy(&out.stdout);
@@ -179,6 +183,7 @@ fn verify_sha256(file: &Path, expected_hex: &str) -> Result<(), String> {
     println!("[esplender] Verifying SHA-256 integrity of {}...", file.display());
     let out = Command::new("certutil.exe")
         .args(["-hashfile", &file.to_string_lossy(), "SHA256"])
+        .creation_flags(CREATE_NO_WINDOW)
         .output()
         .map_err(|e| format!("Failed running certutil.exe: {e}"))?;
     if !out.status.success() {
@@ -378,6 +383,7 @@ pub fn create_shortcuts(esplender_exe: &Path, icon_exe: &Path, root: &Path) -> R
     );
     let status = Command::new("powershell.exe")
         .args(["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", &ps])
+        .creation_flags(CREATE_NO_WINDOW)
         .status()
         .map_err(|e| format!("Failed creating shortcuts: {e}"))?;
     if !status.success() {
@@ -394,6 +400,7 @@ pub fn uninstall_app(root: &Path) -> Result<(), String> {
     );
     let _ = Command::new("powershell.exe")
         .args(["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", &ps])
+        .creation_flags(CREATE_NO_WINDOW)
         .status();
 
     let runtime = root.join("runtime");

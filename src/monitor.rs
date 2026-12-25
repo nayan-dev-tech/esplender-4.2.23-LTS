@@ -4,6 +4,7 @@
 
 use std::io::{self, Write};
 use std::os::windows::io::AsRawHandle;
+use std::os::windows::process::CommandExt;
 use std::path::Path;
 use std::process::{Child, Command};
 use std::thread;
@@ -13,6 +14,7 @@ use crate::hardware::{query_ram_mb, Backend, Profile};
 use crate::mesa::apply_backend_env;
 
 const ABOVE_NORMAL_PRIORITY_CLASS: u32 = 0x0000_8000;
+const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
 #[repr(C)]
 struct FileTime {
@@ -103,6 +105,37 @@ fn read_ram_mb(child: &Child) -> (u64, u64) {
     (0, 0)
 }
 
+/// Launches Blender GUI cleanly with NO extra CMD/console window and NO lingering launcher process.
+/// Applies ABOVE_NORMAL priority and all backend/isolated-config env vars, then exits immediately.
+pub fn launch_clean(
+    blender_exe: &Path,
+    config_dir: &Path,
+    scripts_dir: &Path,
+    datafiles_dir: &Path,
+    cache_dir: &Path,
+    backend: Backend,
+    threads: usize,
+    extra_args: &[String],
+) -> Result<(), String> {
+    let mut cmd = Command::new(blender_exe);
+    cmd.current_dir(blender_exe.parent().unwrap_or_else(|| Path::new(".")))
+        .args(extra_args)
+        .creation_flags(CREATE_NO_WINDOW)
+        .env("BLENDER_USER_CONFIG", config_dir)
+        .env("BLENDER_USER_SCRIPTS", scripts_dir)
+        .env("BLENDER_USER_DATAFILES", datafiles_dir);
+    apply_backend_env(&mut cmd, backend, threads, cache_dir);
+
+    let child = cmd
+        .spawn()
+        .map_err(|e| format!("Failed launching esplender runtime ({}): {e}", blender_exe.display()))?;
+
+    unsafe {
+        let _ = SetPriorityClass(child.as_raw_handle() as *mut _, ABOVE_NORMAL_PRIORITY_CLASS);
+    }
+    Ok(())
+}
+
 pub fn launch_and_monitor(
     blender_exe: &Path,
     config_dir: &Path,
@@ -118,6 +151,7 @@ pub fn launch_and_monitor(
     let mut cmd = Command::new(blender_exe);
     cmd.current_dir(blender_exe.parent().unwrap_or_else(|| Path::new(".")))
         .args(extra_args)
+        .creation_flags(CREATE_NO_WINDOW)
         .env("BLENDER_USER_CONFIG", config_dir)
         .env("BLENDER_USER_SCRIPTS", scripts_dir)
         .env("BLENDER_USER_DATAFILES", datafiles_dir);

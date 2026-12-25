@@ -1,5 +1,17 @@
 # Changelog
 
+## v4.2.23.2 (2026-12-25)
+
+### Changed & Fixed
+- **Clean windowless launch (no black CMD window, no lingering launcher process):** compiled with `#![windows_subsystem = "windows"]` so double-clicking `esplender 4.2.23 LTS.exe` opens Blender directly with zero extra console window and exits cleanly (`ABOVE_NORMAL` priority preserved). Temporary setup console appears only during first-time download and closes automatically before Blender opens. Added `--monitor` flag for users who want the optional foreground CPU/RAM terminal monitor.
+- **Material-switch `Not Responding` fix:** set `max_shader_compilation_subprocesses = 2` (was `0`, which forced synchronous main-thread shader compilation and froze the UI during Material Preview switches).
+- **Heavy-load viewport FPS & RAM fix:**
+  - Tuned `llvmpipe` worker threads to physical core count (`4` on 4C/8T CPUs instead of `6`) to stop UI/DWM thread starvation.
+  - `ultra` profile now applies viewport-only `gl_texture_limit = CLAMP_512`, `simplify_subdivision = 0` (`render = 4` untouched), `use_volumetric_lights = False`, `use_soft_shadows = False`, `use_edit_mode_smooth_wire = False`, `taa_samples = 2`, and `texture_time_out / vbo_time_out = 30`.
+- **Built-in `esplender Anti-Lag` N-panel (`N` → `esplender` tab):** 1-click *Heavy Scene Mode*, *Toggle Hair in Viewport*, *Material Preview (Fast)*, *Restore Hair & Subdiv 1*, inline Simplify controls, and *Free Unused RAM*.
+- **Automatic config upgrade (`opt_ver=2`):** existing installs automatically upgrade on next double-click with zero commands.
+- Added `CREATE_NO_WINDOW` to background helper calls (`reg.exe`, `certutil.exe`, PowerShell shortcuts) and native Win32 `MessageBoxW` error dialogs on silent launches.
+
 ## v4.2.23.1 (2026-12-24)
 
 ### Added

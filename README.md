@@ -216,6 +216,7 @@ Zero `C:\Windows\System32` edits · Zero admin/UAC prompt · Zero kernel drivers
 | `--bench-compare` | Side-by-side stock `--factory-startup` vs tuned `esplender` benchmark |
 | `--create-shortcut` | Create `esplender 4.2.23 LTS.lnk` on Desktop & Start Menu |
 | `--no-shortcut` | Skip automatic shortcut creation on first run |
+| `--monitor` | Optional foreground terminal monitor (default launch is completely windowless!) |
 | `--no-launch` | Run setup/actions without launching Blender GUI |
 | `--uninstall` | Remove shortcuts and isolated `runtime/` files cleanly |
 

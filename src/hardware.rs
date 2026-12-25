@@ -1,9 +1,12 @@
 // Universal Windows hardware detector (CPU, SIMD, RAM, GPU, optimal backend & tuning).
 // Zero external crates, zero hardcoded user paths — works on any Windows 10/11 PC.
 
+use std::os::windows::process::CommandExt;
 use std::process::Command;
 
 use crate::win32_gl::{probe_native_opengl, NativeGlInfo};
+
+const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Backend {
@@ -133,6 +136,7 @@ fn detect_simd() -> (bool, bool, bool) {
 fn reg_query_value(key: &str, value: &str) -> Option<String> {
     let out = Command::new("reg.exe")
         .args(["query", key, "/v", value])
+        .creation_flags(CREATE_NO_WINDOW)
         .output()
         .ok()?;
     if !out.status.success() {
@@ -172,12 +176,14 @@ fn detect_gpu_registry() -> (String, String) {
 }
 
 pub fn compute_recommended_threads(logical_threads: usize) -> usize {
+    // On 4C/8T and larger CPUs, staying near physical core count avoids Hyper-Threading
+    // contention and leaves headroom for Blender UI, parallel shader compilation, and Windows DWM.
     if logical_threads <= 2 {
         logical_threads.max(1)
     } else if logical_threads <= 4 {
         logical_threads - 1
     } else {
-        (logical_threads - 2).clamp(2, 16)
+        (logical_threads / 2).clamp(3, 12)
     }
 }
 
@@ -282,9 +288,9 @@ mod tests {
         assert_eq!(compute_recommended_threads(1), 1);
         assert_eq!(compute_recommended_threads(2), 2);
         assert_eq!(compute_recommended_threads(4), 3);
-        assert_eq!(compute_recommended_threads(8), 6);
-        assert_eq!(compute_recommended_threads(16), 14);
-        assert_eq!(compute_recommended_threads(32), 16);
+        assert_eq!(compute_recommended_threads(8), 4);
+        assert_eq!(compute_recommended_threads(16), 8);
+        assert_eq!(compute_recommended_threads(32), 12);
     }
 
     #[test]
