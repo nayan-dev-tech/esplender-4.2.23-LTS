@@ -40,7 +40,7 @@
   <tr>
     <td width="33%" valign="top">
       <h4>🦀 100% Pure Rust, Zero Crates</h4>
-      Compiles straight from <code>std</code> + direct Win32 FFI into a <strong>363 KB</strong> native binary with LTO &amp; <code>strip = true</code>. No dependency bloat, no supply-chain noise.
+      Compiles straight from <code>std</code> + direct Win32 FFI into a <strong>398 KB</strong> native binary with LTO &amp; <code>strip = true</code>. No dependency bloat, no supply-chain noise.
     </td>
     <td width="33%" valign="top">
       <h4>🚀 4.90× Faster Viewport Orbit</h4>
@@ -66,6 +66,19 @@
     </td>
   </tr>
 </table>
+
+---
+
+## 🩺 Fixes These Blender 4.2 Errors & Problems
+
+If you searched for any of these errors on Windows 10 or Windows 11, **`esplender 4.2.23 LTS`** is built specifically to fix them in one click:
+
+- **`"A graphics card and driver with support for OpenGL 4.3 or higher is required."`**
+- **`"Unsupported Graphics Card or Driver"`** on launch
+- **Instant crash / `EXCEPTION_ACCESS_VIOLATION` on startup** on **Intel HD Graphics 4000** *(tested & benchmarked)*, older Intel HD 2500 / 3000 / 4400 / 4600, legacy NVIDIA GT 210 / 610 / 710, older AMD Radeon HD, VMs, or RDP *(auto-detected via OpenGL 4.3 + SSBO probe → isolated Mesa3D fallback)*
+- **Severe 3D Viewport lag, hang, frame drops, or slow EEVEE Next renders** on low-end / 8 GB RAM PCs
+
+> **Deep dive:** Read [docs/troubleshooting-opengl-4-3.md](docs/troubleshooting-opengl-4-3.md) for why Intel HD 4000 fails Blender 4.2 natively *(hard 8-SSBO hardware limit)*, `llvmpipe` vs `d3d12` WARP tradeoffs, and SmartScreen verification steps.
 
 ---
 
@@ -149,8 +162,19 @@ git clone https://github.com/nayan-dev-tech/esplender-4.2.23-LTS.git
 cd esplender-4.2.23-LTS
 cargo test --release
 cargo build --release
-# Output: target\release\esplender.exe (~363 KB)
+# Output: target\release\esplender.exe (~398 KB)
 ```
+
+### Security, Provenance & Exact Downloads
+
+Every release binary (`esplender-4.2.23-LTS-windows-x64.exe`) is compiled directly from this public repository by **GitHub Actions** (`windows-latest`), with **zero external Rust crates** and zero hidden payloads. On first run, `esplender` only downloads these official upstream packages when needed:
+
+| Upstream Package | Official Source | Integrity Verification |
+|---|---|---|
+| **Blender 4.2.23 LTS Portable** *(~365 MB, one-time)* | `download.blender.org/release/Blender4.2/blender-4.2.23-windows-x64.zip` | Hardcoded SHA-256 (`82e79147…910cb`) verified before extraction |
+| **Mesa3D MSVC x64** *(only if GPU lacks GL 4.3 / >8 SSBOs)* | `github.com/pal1000/mesa-dist-win/releases/latest` | Official GitHub release extracted into isolated `runtime/mesa/` |
+
+Zero `C:\Windows\System32` edits · Zero admin/UAC prompt · Zero kernel drivers · Riot Vanguard (`vgk.sys`) safe.
 
 ---
 
@@ -211,6 +235,21 @@ cargo build --release
 ---
 
 ## ❓ FAQ
+
+<details>
+<summary><strong>Why does Blender 4.2 say "A graphics card and driver with support for OpenGL 4.3 or higher is required"?</strong></summary>
+<p>Blender 4.2 (EEVEE Next) requires OpenGL 4.3+ <strong>and more than 8 shader storage buffer (SSBO) bindings</strong>. Legacy GPUs like Intel HD Graphics 4000 expose OpenGL 4.0 and cap SSBO bindings at 8, causing Blender to refuse to launch. <code>esplender</code> detects that hardware cap automatically and runs Blender 4.2 through an isolated Mesa3D OpenGL 4.6 backend (<code>llvmpipe</code> AVX or <code>d3d12</code> WARP) with zero edits to <code>System32</code>.</p>
+</details>
+
+<details>
+<summary><strong>Can I run Blender 4.2 on Intel HD 4000 or a PC without a dedicated GPU?</strong></summary>
+<p><strong>Yes.</strong> Tested empirically on Intel Core i7-3770 + Intel HD Graphics 4000 + 8 GB RAM (Windows 11 Pro): Solid Viewport Orbit runs at <strong>24.42 FPS</strong> (vs 4.98 FPS stock WARP), Cycles CPU + OIDN renders in <strong>5.44 s</strong> (640×360, 16 spp), and switching to <code>--backend d3d12</code> renders EEVEE Next in <strong>13.54 s</strong> (3.27× faster than stock).</p>
+</details>
+
+<details>
+<summary><strong>Does Windows SmartScreen warn on unsigned executables?</strong></summary>
+<p>Because this is a free open-source community release without a paid EV code-signing certificate, Windows SmartScreen may show <em>"Windows protected your PC"</em> on first run. You can verify the download against <code>SHA256SUMS.txt</code> from GitHub Releases, inspect the full 7-file Rust source code here, or compile it yourself in ~10 seconds with <code>cargo build --release</code>.</p>
+</details>
 
 <details>
 <summary><strong>Is everything written in Rust?</strong></summary>
