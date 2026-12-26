@@ -1,0 +1,21 @@
+[package]
+name = "esplender-mcp"
+version = "1.0.0"
+edition = "2021"
+description = "100% pure Rust (zero external crates) MCP stdio server for Blender 3.6 LTS & 4.2 LTS (and esplender), enabling any AI client to model, shade, QA, render, and export high-quality 3D assets."
+license = "GPL-3.0-or-later"
+authors = ["nayan-dev-tech"]
+repository = "https://github.com/nayan-dev-tech/esplender-4.2.23-LTS"
+keywords = ["mcp", "blender", "blender-3-6", "rust", "ai-3d"]
+categories = ["command-line-utilities", "development-tools"]
+
+[[bin]]
+name = "esplender-mcp"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

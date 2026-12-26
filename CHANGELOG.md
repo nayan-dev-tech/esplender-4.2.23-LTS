@@ -1,5 +1,14 @@
 # Changelog
 
+## v3.6.23 + esplender-mcp v1.0.0 (2026-12-26)
+
+### Added (Alongside `esplender 4.2.23 LTS` — Nothing Removed!)
+- **`esplender-3.6/` (`esplender 3.6.23 LTS`):** Windowless 100% pure Rust (zero-crate, `422.5 KB`, `WINDOWS_GUI`) standalone launcher, auto-installer (`download.blender.org` official SHA-256 verified), OpenGL 3.3+ detector, Blender 3.6 legacy EEVEE anti-lag optimizer, and `N -> esplender` side panel with MCP Start/Stop controls.
+  - Empirically bypassed the Intel HD 4000 (`10.18.10.5161`) `overlay_motion_path_point` GLSL driver crash by auto-routing Ivy Bridge HD 4000 to isolated Mesa3D `D3D12 WARP` (OpenGL 4.6) — measured **5.03 s EEVEE** (`8.8x faster` than stock Blender 4.2 `44.22 s`) and `1.09 s` Workbench while keeping Haswell+/NVIDIA/AMD/Arc on Native Hardware OpenGL.
+  - Avoids headless `save_homefile()` corruption in Blender 3.6 by saving only `userpref.blend` and applying empty-scene defaults cleanly via `esplender_brand.py`.
+- **`esplender-mcp/` (`esplender-mcp v1.0.0`):** 100% pure Rust (zero-crate, `266.5 KB`) MCP stdio JSON-RPC 2.0 server with custom RFC 8259 JSON parser/serializer + universal Blender 3.6 & 4.2 loopback bridge (`127.0.0.1:9877`). Ships **15 typed AI 3D tools** including anti-plastic PBR material creation (auto 3.6 v1 / 4.2 v2 sockets), multi-angle `viewport_capture`, `qa_check`, `export_asset` (Unity/Unreal/Godot/Web), `exec_python`, and `batch`.
+- Added `.github/workflows/ci-3-6.yml` and `.github/workflows/release-3-6.yml`.
+
 ## v4.2.23.2 (2026-12-25)
 
 ### Changed & Fixed

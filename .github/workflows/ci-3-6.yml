@@ -1,0 +1,45 @@
+name: Build esplender 3.6.23 LTS & esplender-mcp
+
+on:
+  push:
+    branches: [ main, master ]
+    paths:
+      - 'esplender-3.6/**'
+      - 'esplender-mcp/**'
+      - '.github/workflows/ci-3-6.yml'
+  pull_request:
+    branches: [ main, master ]
+    paths:
+      - 'esplender-3.6/**'
+      - 'esplender-mcp/**'
+
+jobs:
+  build-3-6-and-mcp:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install stable Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Test & build esplender 3.6.23 LTS
+        working-directory: esplender-3.6
+        run: |
+          cargo test --release
+          cargo build --release
+
+      - name: Test & build esplender-mcp
+        working-directory: esplender-mcp
+        run: |
+          cargo test --release
+          cargo build --release
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: esplender-3.6.23-LTS-and-mcp-windows-x64
+          path: |
+            esplender-3.6/target/release/esplender-3-6.exe
+            esplender-mcp/target/release/esplender-mcp.exe
+            esplender-mcp/blender_addon/esplender_mcp_bridge.py

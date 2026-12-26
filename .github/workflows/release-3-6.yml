@@ -1,0 +1,71 @@
+name: Release esplender 3.6.23 LTS & esplender-mcp
+
+on:
+  push:
+    tags:
+      - "v3.6.*"
+
+permissions:
+  contents: write
+
+jobs:
+  release-3-6-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install stable Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Test & build esplender 3.6.23 LTS
+        working-directory: esplender-3.6
+        run: |
+          cargo test --release
+          cargo build --release
+
+      - name: Test & build esplender-mcp
+        working-directory: esplender-mcp
+        run: |
+          cargo test --release
+          cargo build --release
+
+      - name: Package assets & SHA256
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item "esplender-3.6\target\release\esplender-3-6.exe" "dist\esplender-3.6.23-LTS-windows-x64.exe" -Force
+          Copy-Item "esplender-mcp\target\release\esplender-mcp.exe" "dist\esplender-mcp-windows-x64.exe" -Force
+          Copy-Item "esplender-mcp\blender_addon\esplender_mcp_bridge.py" "dist\esplender_mcp_bridge.py" -Force
+          $lines = foreach ($name in @('esplender-3.6.23-LTS-windows-x64.exe','esplender-mcp-windows-x64.exe','esplender_mcp_bridge.py')) {
+            $h = (Get-FileHash "dist\$name" -Algorithm SHA256).Hash
+            "$h  $name"
+          }
+          $lines | Set-Content "dist\SHA256SUMS-3.6.txt" -Encoding ASCII
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/esplender-3.6.23-LTS-windows-x64.exe
+            dist/esplender-mcp-windows-x64.exe
+            dist/esplender_mcp_bridge.py
+            dist/SHA256SUMS-3.6.txt
+          generate_release_notes: false
+          name: "esplender 3.6.23 LTS + esplender-mcp (Native Intel HD 4000 OpenGL GPU & AI MCP)"
+          body: |
+            ## Native Hardware GPU Edition for Legacy PCs (Intel HD 4000, OpenGL 3.3–4.0) + Pure Rust AI MCP Server
+
+            Everything in **`esplender 4.2.23 LTS`** stays intact — **`esplender 3.6.23 LTS`** ships alongside it for smooth **native Intel HD 4000 hardware GPU performance** (no Mesa3D / no `llvmpipe` CPU rendering!).
+
+            ### Assets Included
+            - **`esplender-3.6.23-LTS-windows-x64.exe`** — Windowless 100% pure Rust (zero-crate) launcher, auto-installer (fetches official SHA-256-verified Blender 3.6.23 LTS), Native OpenGL 3.3+/4.0 detector, anti-lag optimizer & `N -> esplender` panel. Zero CMD window, zero lingering process!
+            - **`esplender-mcp-windows-x64.exe`** — 100% pure Rust (zero-crate) MCP stdio JSON-RPC 2.0 server with **15 high-quality 3D modeling, PBR material (auto 3.6/4.2 sockets), modifier, QA, render-capture, export, batch & Python tools**. Works with Antigravity, Claude Desktop, Cursor, Windsurf, Cline, and VS Code.
+            - **`esplender_mcp_bridge.py`** — Universal Blender 3.6 LTS & 4.2 LTS loopback bridge (`127.0.0.1:9877`), auto-installed & auto-started by `esplender 3.6.23 LTS`.
+            - **`SHA256SUMS-3.6.txt`** — Verify integrity of every binary.
+
+            ### Why Choose `esplender 3.6.23 LTS` vs `esplender 4.2.23 LTS`?
+            | GPU | Best Edition |
+            |---|---|
+            | **Intel HD 4000 / older Intel HD / GL 3.3–4.0** | **`esplender 3.6.23 LTS`** (REAL hardware GPU — huge FPS & RAM win on big files!) |
+            | **NVIDIA GTX/RTX / AMD RX / Intel Arc (GL 4.3+)** | **`esplender 4.2.23 LTS`** (native EEVEE Next!) |

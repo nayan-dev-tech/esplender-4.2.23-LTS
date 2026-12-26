@@ -1,0 +1,21 @@
+[package]
+name = "esplender-3-6"
+version = "3.6.23"
+edition = "2021"
+description = "Windowless 100% pure Rust (zero-crate) launcher, Native OpenGL 3.3+/4.0 auto-detector, anti-lag viewport optimizer & standalone installer for Blender 3.6.23 LTS."
+license = "GPL-3.0-or-later"
+authors = ["nayan-dev-tech"]
+repository = "https://github.com/nayan-dev-tech/esplender-4.2.23-LTS"
+keywords = ["blender", "blender-3-6", "opengl", "intel-hd-4000", "optimizer"]
+categories = ["command-line-utilities", "rendering", "os::windows-apis"]
+
+[[bin]]
+name = "esplender-3-6"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
