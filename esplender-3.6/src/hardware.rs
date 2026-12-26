@@ -232,12 +232,14 @@ pub fn detect_hardware() -> HardwareReport {
 
     // Blender 3.6 LTS runs natively on clean OpenGL 3.3+ GPUs (Haswell+, NVIDIA, AMD, Arc).
     // Empirically verified on Intel HD 4000 (10.18.10.5161): native GLSL fails compiling
-    // `overlay_motion_path_point` and crashes GPU_shader_get_builtin_block, whereas Mesa3D
-    // D3D12 WARP is 100% crash-free AND faster (5.03s vs 5.90s EEVEE, 1.09s vs 2.08s Workbench).
+    // `overlay_motion_path_point` and crashes GPU_shader_get_builtin_block. Between Mesa
+    // backends, llvmpipe (physical cores) delivers 2.1x higher 3D Viewport FPS (10.07 vs
+    // 4.81 FPS) with 3.6x LESS CPU load (9.8s vs 35.5s)! Use `--backend d3d12` if desired
+    // specifically for slightly faster EEVEE final renders.
     let recommended_backend = if native_gl.blender36_native_ready && !buggy_hd4000 {
         Backend::Native
     } else {
-        Backend::D3d12Warp
+        Backend::LlvmPipe
     };
 
     let recommended_threads = compute_recommended_threads(logical_threads);
