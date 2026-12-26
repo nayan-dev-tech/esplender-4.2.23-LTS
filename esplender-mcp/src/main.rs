@@ -98,8 +98,26 @@ fn t_num(desc: &str) -> Json {
 fn t_bool(desc: &str) -> Json {
     Json::obj(vec![("type", Json::s("boolean")), ("description", Json::s(desc))])
 }
-fn t_arr(desc: &str) -> Json {
-    Json::obj(vec![("type", Json::s("array")), ("description", Json::s(desc))])
+fn t_arr_num(desc: &str) -> Json {
+    Json::obj(vec![
+        ("type", Json::s("array")),
+        ("description", Json::s(desc)),
+        ("items", Json::obj(vec![("type", Json::s("number"))])),
+    ])
+}
+fn t_arr_str(desc: &str) -> Json {
+    Json::obj(vec![
+        ("type", Json::s("array")),
+        ("description", Json::s(desc)),
+        ("items", Json::obj(vec![("type", Json::s("string"))])),
+    ])
+}
+fn t_arr_obj(desc: &str) -> Json {
+    Json::obj(vec![
+        ("type", Json::s("array")),
+        ("description", Json::s(desc)),
+        ("items", Json::obj(vec![("type", Json::s("object"))])),
+    ])
 }
 fn t_obj(desc: &str) -> Json {
     Json::obj(vec![("type", Json::s("object")), ("description", Json::s(desc))])
@@ -112,9 +130,9 @@ fn tools_list() -> Json {
         tool_def("create_primitive", "Create a mesh primitive, text, camera, or light.", vec![
             ("kind", t_str("cube|uv_sphere|ico_sphere|cylinder|cone|torus|plane|grid|monkey|text|camera|light")),
             ("name", t_str("Optional object name")),
-            ("location", t_arr("[x, y, z]")),
-            ("rotation_deg", t_arr("[rx, ry, rz] in degrees")),
-            ("scale", t_arr("[sx, sy, sz]")),
+            ("location", t_arr_num("[x, y, z]")),
+            ("rotation_deg", t_arr_num("[rx, ry, rz] in degrees")),
+            ("scale", t_arr_num("[sx, sy, sz]")),
             ("size", t_num("Size/diameter")),
             ("segments", t_num("Segment count")),
             ("smooth", t_bool("Apply smooth shading")),
@@ -127,9 +145,9 @@ fn tools_list() -> Json {
         tool_def("transform_object", "Set loc/rot/scale/visibility, or rename/duplicate/parent/delete/apply_transforms/origin_to_geometry.", vec![
             ("object", t_str("Object name")),
             ("action", t_str("set|rename|duplicate|parent|delete|apply_transforms|origin_to_geometry")),
-            ("location", t_arr("[x, y, z]")),
-            ("rotation_deg", t_arr("[rx, ry, rz]")),
-            ("scale", t_arr("[sx, sy, sz]")),
+            ("location", t_arr_num("[x, y, z]")),
+            ("rotation_deg", t_arr_num("[rx, ry, rz]")),
+            ("scale", t_arr_num("[sx, sy, sz]")),
             ("new_name", t_str("For rename/duplicate")),
             ("parent", t_str("Parent object name")),
             ("hide_viewport", t_bool("Hide in viewport")),
@@ -145,7 +163,7 @@ fn tools_list() -> Json {
             ("depth", t_num("Inset depth")),
             ("other", t_str("Other object for boolean")),
             ("operation", t_str("DIFFERENCE|UNION|INTERSECT")),
-            ("others", t_arr("Object names to join")),
+            ("others", t_arr_str("Object names to join")),
         ], vec!["object", "action"]),
         tool_def("manage_modifier", "Add, configure, apply, or remove modifiers (SUBSURF, BEVEL, MIRROR, SOLIDIFY, ARRAY, BOOLEAN, WEIGHTED_NORMAL, DECIMATE, etc.).", vec![
             ("object", t_str("Target object")),
@@ -156,7 +174,7 @@ fn tools_list() -> Json {
         ], vec!["object", "action"]),
         tool_def("create_pbr_material", "Create a realistic PBR material with procedural albedo/roughness variation & micro bump (auto-adapts Blender 3.6 v1 & 4.2 v2 sockets!).", vec![
             ("name", t_str("Material name")),
-            ("base_color", t_arr("[r, g, b] or [r, g, b, a] linear 0-1")),
+            ("base_color", t_arr_num("[r, g, b] or [r, g, b, a] linear 0-1")),
             ("metallic", t_num("0-1")),
             ("roughness", t_num("0-1")),
             ("variation", t_num("Procedural breakup strength 0-1 (default 0.18)")),
@@ -164,7 +182,7 @@ fn tools_list() -> Json {
             ("noise_scale", t_num("Procedural noise scale (default 14)")),
             ("subsurface", t_num("Subsurface weight 0-1")),
             ("coat", t_num("Coat/clearcoat weight 0-1")),
-            ("emission_color", t_arr("[r, g, b]")),
+            ("emission_color", t_arr_num("[r, g, b]")),
             ("emission_strength", t_num("Emission strength")),
             ("assign_to", t_str("Optional object name to assign")),
         ], vec!["name"]),
@@ -200,7 +218,7 @@ fn tools_list() -> Json {
             ("label", t_str("Undo label")),
         ], vec!["code"]),
         tool_def("batch", "Run multiple tool calls in a single TCP round-trip.", vec![
-            ("steps", t_arr("Array of {op, params} objects")),
+            ("steps", t_arr_obj("Array of {op, params} objects")),
         ], vec!["steps"]),
     ])
 }
