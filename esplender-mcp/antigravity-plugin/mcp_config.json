@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "esplender-mcp": {
+      "command": "C:\\Users\\YOUR_NAME\\AppData\\Local\\esplender-3.6.23-LTS\\esplender-mcp.exe"
+    }
+  }
+}

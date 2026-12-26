@@ -251,7 +251,7 @@ fn handle_rpc(host: &str, port: u16, req: &Json) -> Option<Json> {
                 "serverInfo",
                 Json::obj(vec![
                     ("name", Json::s("esplender-mcp")),
-                    ("version", Json::s("1.0.0")),
+                    ("version", Json::s("1.1.0")),
                 ]),
             ),
         ])),
@@ -341,7 +341,7 @@ fn main() {
     if let Some(first) = args.first().map(|s| s.as_str()) {
         match first {
             "--help" | "-h" => {
-                println!("esplender-mcp 1.0.0 — Pure Rust MCP Server for Blender 3.6 & 4.2 LTS");
+                println!("esplender-mcp 1.1.0 — Pure Rust MCP Server for Blender 3.6 & 4.2 LTS");
                 println!("USAGE:");
                 println!("  esplender-mcp [--host 127.0.0.1] [--port 9877]   Run stdio MCP server");
                 println!("  esplender-mcp ping                               Check live Blender bridge");

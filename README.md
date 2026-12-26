@@ -92,13 +92,18 @@ Need **even faster performance on heavy scenes** with legacy GPUs (like Intel HD
 |---|---|---:|---|
 | **`esplender 4.2.23 LTS`** *(root `src/`)* | Modern GPUs (OpenGL 4.3+ / EEVEE Next) or 4.2 `.blend` files | `13.54 s` (`D3D12 WARP`) · `31.07 s` (`llvmpipe`) | [Latest 4.2 Release](https://github.com/nayan-dev-tech/esplender-4.2.23-LTS/releases/tag/v4.2.23.2) |
 | **`esplender 3.6.23 LTS`** *(`esplender-3.6/`)* | **Legacy GPUs (Intel HD 4000) & heavy scenes!** Auto-bypasses HD 4000's `overlay_motion_path_point` GLSL crash using `D3D12 WARP` *(native GPU on Haswell+/NVIDIA/AMD/Arc!)* | **`5.03 s` (`8.8× faster` than stock 4.2 `44.22 s`!)** · Workbench `1.09 s` | [v3.6.23 Release](https://github.com/nayan-dev-tech/esplender-4.2.23-LTS/releases/tag/v3.6.23) |
-| **`esplender-mcp`** *(`esplender-mcp/`)* | **100% pure Rust (zero-crate, `266.5 KB`) MCP stdio server** + universal **Blender 3.6 & 4.2** loopback bridge (`127.0.0.1:9877`). **15 typed AI 3D tools!** | 1-second auto-connect (auto-installed by `esplender 3.6`) | Included in `v3.6.23` Release |
+| **`esplender-mcp`** *(`esplender-mcp/`)* | **100% pure Rust (zero-crate) MCP stdio server** + **native Antigravity plugin** (`antigravity-plugin/`) + universal **Blender 3.6 & 4.2** bridge (`127.0.0.1:9877`) with live `Disconnected / Waiting / Connected` + single `Disconnect` button UI! | 1-second auto-connect (auto-installed by `esplender 3.6`) | Included in `v3.6.23.1` Release |
 
-> **Why not `EL4CTEO/rust-blender-mcp` for 3.6?** That awesome open-source project officially targets **Blender 4.2+**. So `esplender-mcp` ships as a companion zero-crate pure Rust MCP server that works on **both Blender 3.6 LTS (`Principled v1`) AND 4.2 LTS (`Principled v2`)**!
+> **Why not `EL4CTEO/rust-blender-mcp` for 3.6?** That awesome open-source project officially targets **Blender 4.2+**. So `esplender-mcp` ships as a companion zero-crate pure Rust MCP server (and native Antigravity plugin!) that works on **both Blender 3.6 LTS (`Principled v1`) AND 4.2 LTS (`Principled v2`)**!
 
-### Connect Any AI Client to `esplender-mcp`
+### Connect Antigravity (Native Plugin) or Any AI Client
 
-Add to your MCP client config (Antigravity, Claude Desktop, Cursor, Cline, VS Code):
+**Antigravity (1-click native plugin — same experience as `blender-rust-mcp`):**
+```powershell
+powershell -ExecutionPolicy Bypass -File .\esplender-mcp\antigravity-plugin\install.ps1
+```
+
+**Other MCP clients (Claude Desktop, Cursor, Cline, VS Code):**
 
 ```json
 {
@@ -109,6 +114,11 @@ Add to your MCP client config (Antigravity, Claude Desktop, Cursor, Cline, VS Co
   }
 }
 ```
+
+**Live Blender UI (`N -> esplender` on both 3.6 & 4.2):**
+- Stopped: `MCP: Disconnected` + `Start MCP Bridge`
+- Listening: `MCP: Waiting for AI...` + red **`Disconnect`** button *(replaces Start)*
+- Connected: **`MCP: Connected`** + `127.0.0.1:9877 · <N> ops · <last_op>` + red **`Disconnect`** button
 
 **15 Built-in Tools:** `blender_ping`, `scene_overview`, `create_primitive`, `transform_object`, `mesh_edit`, `manage_modifier`, `create_pbr_material` *(auto 3.6/4.2 sockets + anti-plastic procedural variation & bump!)*, `assign_material`, `inspect_datablock`, `viewport_capture` *(multi-angle PNG for AI visual QA)*, `qa_check`, `export_asset` *(Unity/Unreal/Godot/Web)*, `file_op`, `exec_python`, and `batch`.
 

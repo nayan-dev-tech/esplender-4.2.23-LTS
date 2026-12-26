@@ -362,6 +362,12 @@ class ESPLENDER_PT_panel(bpy.types.Panel):
             layout.prop(sc.render, "simplify_subdivision", text="VP Subdiv Limit")
         layout.separator()
         layout.operator("esplender.free_ram", icon='TRASH')
+        try:
+            import esplender_mcp_bridge as _mb
+            layout.separator()
+            _mb.draw_mcp_box(layout)
+        except Exception:
+            pass
 
 
 _CLASSES = (

@@ -1,0 +1,14 @@
+{
+  "name": "esplender-mcp",
+  "displayName": "Esplender Rust MCP (3.6 & 4.2)",
+  "version": "1.1.0",
+  "description": "Pure Rust (zero-crate) MCP server for esplender 3.6.23 LTS & 4.2.23 LTS (127.0.0.1:9877): 3D modeling, anti-plastic PBR materials, modifiers, QA checks, multi-angle captures, and export.",
+  "logo": "assets/logo.svg",
+  "homepage": "https://github.com/nayan-dev-tech/esplender-4.2.23-LTS",
+  "repository": "https://github.com/nayan-dev-tech/esplender-4.2.23-LTS",
+  "suggestedPrompts": [
+    "Ping my open Blender 3.6 LTS scene and inspect all objects and materials",
+    "Create a beveled copper torus prop with realistic procedural PBR shading and capture 3 angles",
+    "Run a QA check on the active Blender scene and export it as GLB for Unity/Godot"
+  ]
+}

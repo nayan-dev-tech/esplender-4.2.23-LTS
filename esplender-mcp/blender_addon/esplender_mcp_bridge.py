@@ -1,14 +1,15 @@
 # esplender-mcp bridge add-on (universal Blender 3.6 LTS & 4.2 LTS!)
 # Loopback-only (127.0.0.1:9877) JSON-lines TCP server, zero external dependencies.
-# Safe main-thread execution via bpy.app.timers queue with automatic undo steps.
+# Tracks live connection state (Disconnected / Waiting / Connected) with instant Disconnect
+# and safe main-thread execution via bpy.app.timers queue.
 
 bl_info = {
     "name": "esplender MCP Bridge (3.6 & 4.2 LTS)",
     "author": "nayan-dev-tech",
-    "version": (1, 0, 0),
+    "version": (1, 1, 0),
     "blender": (3, 6, 0),
     "location": "View3D > Sidebar > esplender",
-    "description": "Connects any MCP AI client (Antigravity, Claude, Cursor, Cline) to Blender 3.6/4.2 LTS via esplender-mcp.",
+    "description": "Connects Antigravity (native plugin) or any MCP AI client to Blender 3.6/4.2 LTS via esplender-mcp.",
     "category": "Interface",
 }
 
@@ -18,9 +19,9 @@ import math
 import os
 import queue
 import socket
-import sys
 import tempfile
 import threading
+import time
 import traceback
 from contextlib import redirect_stdout, redirect_stderr
 
@@ -30,16 +31,69 @@ from mathutils import Vector, Euler
 
 HOST = os.environ.get("ESPLENDER_MCP_HOST", "127.0.0.1")
 PORT = int(os.environ.get("ESPLENDER_MCP_PORT", "9877"))
+CONNECTED_HOLD_SECS = 60.0
 
 _server_sock = None
 _server_thread = None
 _running = False
+_active_clients = 0
+_last_client_time = 0.0
+_request_count = 0
+_last_op = ""
+_client_conns = set()
+_ui_dirty = False
+_last_drawn_connected = False
+_state_lock = threading.Lock()
 _cmd_queue = queue.Queue()
-_timer_registered = False
+
+
+def _tag_ui_redraw():
+    try:
+        wm = getattr(bpy.context, "window_manager", None)
+        if wm is None:
+            return
+        for win in wm.windows:
+            scr = win.screen
+            if not scr:
+                continue
+            for area in scr.areas:
+                if area.type == 'VIEW_3D':
+                    for reg in area.regions:
+                        if reg.type == 'UI':
+                            reg.tag_redraw()
+    except Exception:
+        pass
 
 
 def is_running():
     return _running
+
+
+def is_connected():
+    if not _running:
+        return False
+    with _state_lock:
+        if _active_clients > 0:
+            return True
+        if _last_client_time > 0.0 and (time.monotonic() - _last_client_time) < CONNECTED_HOLD_SECS:
+            return True
+    return False
+
+
+def get_status():
+    """Returns (state, headline, detail) where state is 'OFF' | 'LISTENING' | 'CONNECTED'."""
+    if not _running:
+        return ("OFF", "MCP: Disconnected", f"Press Start to listen on {HOST}:{PORT}")
+    with _state_lock:
+        ops = _request_count
+        last_op = _last_op
+        conn = _active_clients > 0 or (_last_client_time > 0.0 and (time.monotonic() - _last_client_time) < CONNECTED_HOLD_SECS)
+    if conn:
+        detail = f"{HOST}:{PORT}  ·  {ops} ops"
+        if last_op:
+            detail += f"  ·  {last_op}"
+        return ("CONNECTED", "MCP: Connected", detail)
+    return ("LISTENING", "MCP: Waiting for AI...", f"Listening on {HOST}:{PORT}")
 
 
 def _is_blender_4():
@@ -51,14 +105,6 @@ def _set_input(node, names, value):
         sock = node.inputs.get(name)
         if sock is not None:
             sock.default_value = value
-            return sock
-    return None
-
-
-def _get_input(node, names):
-    for name in names:
-        sock = node.inputs.get(name)
-        if sock is not None:
             return sock
     return None
 
@@ -97,8 +143,11 @@ def _op_ping(_params):
         gl_version = gpu.platform.version_get()
     except Exception:
         pass
+    state, headline, _ = get_status()
     return {
         "ok": True,
+        "status": state,
+        "headline": headline,
         "blender_version": bpy.app.version_string,
         "filepath": bpy.data.filepath,
         "engine": bpy.context.scene.render.engine,
@@ -396,7 +445,6 @@ def _op_create_pbr_material(params):
     bsdf.location = (260, 0)
     nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
 
-    # Cross-version Principled BSDF sockets (3.6 LTS v1 & 4.2 LTS v2!)
     _set_input(bsdf, ["Metallic"], metallic)
     _set_input(bsdf, ["Specular IOR Level", "Specular"], float(params.get("specular", 0.5)))
     _set_input(bsdf, ["Subsurface Weight", "Subsurface"], subsurface)
@@ -406,7 +454,6 @@ def _op_create_pbr_material(params):
         _set_input(bsdf, ["Emission Color", "Emission"], ec)
         _set_input(bsdf, ["Emission Strength"], emission_strength)
 
-    # Anti-plastic procedural breakup (albedo variation + roughness breakup + micro bump)
     if variation > 0.001 or bump_strength > 0.001:
         tc = nt.nodes.new("ShaderNodeTexCoord")
         tc.location = (-700, 0)
@@ -677,24 +724,52 @@ def _dispatch(op, params):
 
 
 def _process_queue():
+    global _request_count, _last_op, _last_client_time, _ui_dirty, _last_drawn_connected
     if not _running:
         return None
+    dirty = False
     try:
         while True:
             req, evt, holder = _cmd_queue.get_nowait()
+            op = req.get("op", "")
             try:
-                res = _dispatch(req.get("op", ""), req.get("params") or {})
+                res = _dispatch(op, req.get("params") or {})
                 holder["resp"] = {"ok": True, "result": res}
+                with _state_lock:
+                    _request_count += 1
+                    _last_op = op
+                    _last_client_time = time.monotonic()
+                    _ui_dirty = True
+                dirty = True
             except Exception as e:
                 holder["resp"] = {"ok": False, "error": f"{type(e).__name__}: {e}", "traceback": traceback.format_exc()}
+                with _state_lock:
+                    _ui_dirty = True
+                dirty = True
             finally:
                 evt.set()
     except queue.Empty:
         pass
+    conn_now = is_connected()
+    with _state_lock:
+        if _ui_dirty:
+            dirty = True
+            _ui_dirty = False
+    if conn_now != _last_drawn_connected:
+        _last_drawn_connected = conn_now
+        dirty = True
+    if dirty:
+        _tag_ui_redraw()
     return 0.05
 
 
 def _handle_client(conn):
+    global _active_clients, _last_client_time, _ui_dirty
+    with _state_lock:
+        _active_clients += 1
+        _last_client_time = time.monotonic()
+        _client_conns.add(conn)
+        _ui_dirty = True
     try:
         conn.settimeout(30.0)
         buf = b""
@@ -721,6 +796,10 @@ def _handle_client(conn):
     except Exception:
         pass
     finally:
+        with _state_lock:
+            _active_clients = max(0, _active_clients - 1)
+            _client_conns.discard(conn)
+            _ui_dirty = True
         try:
             conn.close()
         except Exception:
@@ -739,7 +818,7 @@ def _accept_loop():
 
 
 def start_bridge():
-    global _server_sock, _server_thread, _running, _timer_registered
+    global _server_sock, _server_thread, _running
     if _running:
         return True
     try:
@@ -753,48 +832,105 @@ def start_bridge():
         _server_thread.start()
         if not bpy.app.timers.is_registered(_process_queue):
             bpy.app.timers.register(_process_queue, persistent=True)
-            _timer_registered = True
+        _tag_ui_redraw()
         print(f"[esplender-mcp] Bridge listening on {HOST}:{PORT}")
         return True
     except Exception as e:
         print(f"[esplender-mcp] Failed starting bridge on {HOST}:{PORT}: {e}")
         _running = False
+        _tag_ui_redraw()
         return False
 
 
 def stop_bridge():
-    global _server_sock, _running
+    global _server_sock, _running, _active_clients, _last_client_time, _request_count, _last_op, _ui_dirty, _last_drawn_connected
     _running = False
+    with _state_lock:
+        conns = list(_client_conns)
+        _client_conns.clear()
+        _active_clients = 0
+        _last_client_time = 0.0
+        _request_count = 0
+        _last_op = ""
+        _ui_dirty = False
+        _last_drawn_connected = False
+    for c in conns:
+        try:
+            c.close()
+        except Exception:
+            pass
     if _server_sock is not None:
         try:
             _server_sock.close()
         except Exception:
             pass
         _server_sock = None
-    print("[esplender-mcp] Bridge stopped.")
+    _tag_ui_redraw()
+    print("[esplender-mcp] Bridge disconnected.")
+
+
+def draw_mcp_box(layout):
+    """Shared dynamic UI widget used by esplender_brand.py (3.6 & 4.2) and standalone panel."""
+    box = layout.box()
+    state, headline, detail = get_status()
+    if state == "CONNECTED":
+        box.label(text=headline, icon='CHECKMARK')
+        box.label(text=detail)
+        row = box.row(align=True)
+        row.alert = True
+        row.operator("esplender_mcp.stop", text="Disconnect", icon='CANCEL')
+    elif state == "LISTENING":
+        box.label(text=headline, icon='LINKED')
+        box.label(text=detail)
+        row = box.row(align=True)
+        row.alert = True
+        row.operator("esplender_mcp.stop", text="Disconnect", icon='CANCEL')
+    else:
+        box.label(text=headline, icon='UNLINKED')
+        box.label(text=detail)
+        row = box.row(align=True)
+        row.operator("esplender_mcp.start", text="Start MCP Bridge", icon='PLAY')
 
 
 class ESPLENDER_MCP_OT_start(bpy.types.Operator):
     bl_idname = "esplender_mcp.start"
     bl_label = "Start MCP Bridge"
+    bl_description = f"Start local AI MCP bridge on {HOST}:{PORT}"
 
     def execute(self, context):
         ok = start_bridge()
-        self.report({'INFO'} if ok else {'ERROR'}, f"MCP {'started' if ok else 'failed'} on {HOST}:{PORT}")
+        self.report({'INFO'} if ok else {'ERROR'}, f"MCP {'listening' if ok else 'failed'} on {HOST}:{PORT}")
         return {'FINISHED'}
 
 
 class ESPLENDER_MCP_OT_stop(bpy.types.Operator):
     bl_idname = "esplender_mcp.stop"
-    bl_label = "Stop MCP Bridge"
+    bl_label = "Disconnect"
+    bl_description = "Disconnect active AI clients and stop the local MCP bridge"
 
     def execute(self, context):
         stop_bridge()
-        self.report({'INFO'}, "MCP Bridge stopped")
+        self.report({'INFO'}, "MCP Disconnected")
         return {'FINISHED'}
 
 
-_CLASSES = (ESPLENDER_MCP_OT_start, ESPLENDER_MCP_OT_stop)
+class ESPLENDER_MCP_PT_standalone_panel(bpy.types.Panel):
+    """Shown only when running on vanilla Blender without esplender_brand.py."""
+    bl_label = "esplender MCP"
+    bl_idname = "ESPLENDER_MCP_PT_standalone_panel"
+    bl_space_type = 'VIEW_3D'
+    bl_region_type = 'UI'
+    bl_category = 'esplender'
+
+    @classmethod
+    def poll(cls, context):
+        return not hasattr(bpy.types, "ESPLENDER36_PT_panel") and not hasattr(bpy.types, "ESPLENDER_PT_panel")
+
+    def draw(self, context):
+        draw_mcp_box(self.layout)
+
+
+_CLASSES = (ESPLENDER_MCP_OT_start, ESPLENDER_MCP_OT_stop, ESPLENDER_MCP_PT_standalone_panel)
 
 
 @bpy.app.handlers.persistent
@@ -809,7 +945,6 @@ def _on_load_post(_dummy):
 def register():
     for cls in _CLASSES:
         bpy.utils.register_class(cls)
-    # Auto-start directly in interactive GUI sessions (avoid grabbing port 9877 in background batch runs!)
     if not bpy.app.background:
         start_bridge()
         if _on_load_post not in bpy.app.handlers.load_post:

@@ -344,13 +344,8 @@ class ESPLENDER36_PT_panel(bpy.types.Panel):
         layout.separator()
         layout.operator("esplender.free_ram", icon='TRASH')
         layout.separator()
-        box = layout.box()
         import esplender_mcp_bridge as _mb
-        running = _mb.is_running()
-        box.label(text=f"MCP: {{'ON (127.0.0.1:9877)' if running else 'OFF'}}", icon='LINKED' if running else 'UNLINKED')
-        row = box.row(align=True)
-        row.operator("esplender_mcp.start", text="Start")
-        row.operator("esplender_mcp.stop", text="Stop")
+        _mb.draw_mcp_box(layout)
 
 
 _CLASSES = (

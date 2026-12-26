@@ -1,5 +1,18 @@
 # Changelog
 
+## v3.6.23.1 + esplender-mcp v1.1.0 (2026-12-26)
+
+### Added & Improved
+- **Native Antigravity Plugin (`esplender-mcp/antigravity-plugin/`):** Gives **Blender 3.6.23 LTS** (and 4.2.23 LTS) the same first-class native plugin experience as `blender-rust-mcp` — ships `plugin.json`, `mcp_config.json`, `rules/AGENTS.md`, `assets/logo.svg`, `README.md`, and 1-click `install.ps1`.
+- **Dynamic Live Connection UI in Blender (`N -> esplender` on BOTH 3.6 & 4.2):**
+  - Stopped: `MCP: Disconnected` + `Start MCP Bridge`.
+  - Listening: `MCP: Waiting for AI...` + red `Disconnect` button *(replaces Start)*.
+  - Connected: **`MCP: Connected`** (`icon='CHECKMARK'`) + live `127.0.0.1:9877 · <N> ops · <last_op>` + red `Disconnect` button *(closes active sockets immediately)*.
+  - Thread-safe `_ui_dirty` main-thread redraw + automatic idle expiry transition back to `Waiting for AI...` after 60 s.
+- **Auto-Upgrade (`OPT_VER = 2`):** Existing `esplender 3.6.23 LTS` installs automatically upgrade to the v1.1.0 bridge & panel on next launch without overwriting user `.blend` scenes.
+- **4.2 Panel Parity (`src/optimizer.rs`):** `esplender 4.2.23 LTS` now also renders the dynamic MCP status box safely when `esplender_mcp_bridge.py` is installed.
+- Updated `esplender-mcp` version to `1.1.0` (strict JSON Schema `items` on all array properties preserved).
+
 ## v3.6.23 + esplender-mcp v1.0.0 (2026-12-26)
 
 ### Added (Alongside `esplender 4.2.23 LTS` — Nothing Removed!)

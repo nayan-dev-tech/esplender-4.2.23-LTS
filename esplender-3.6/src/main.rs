@@ -22,7 +22,7 @@ use bootstrap::{
 };
 use hardware::{detect_hardware, print_report, Backend, Profile};
 
-const OPT_VER: u32 = 1;
+const OPT_VER: u32 = 2;
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 const ATTACH_PARENT_PROCESS: u32 = 0xFFFF_FFFF;
 const MB_ICONERROR: u32 = 0x0000_0010;
