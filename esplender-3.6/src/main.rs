@@ -353,7 +353,11 @@ fn main() {
         if has_console {
             print_report(&hw);
         }
-        if is_isolated_copy || backend.is_software() {
+        let backend_changed = saved_b != Some(backend)
+            || (backend.is_software() && !mesa::has_mesa_dlls(blender_dir, matches!(backend, Backend::D3d12Warp)));
+        if (is_isolated_copy || backend.is_software())
+            && (cli.do_setup || first_run || cli.backend_override.is_some() || backend_changed)
+        {
             if let Err(e) = mesa::apply_backend_to_app(blender_dir, &mesa_dir, backend) {
                 fail(&format!("Backend setup failed: {e}"), 2, has_console, allocated_console);
             }

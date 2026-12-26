@@ -75,6 +75,25 @@ pub fn ensure_mesa_runtime(mesa_cache_dir: &Path, need_dxil: bool) -> Result<Pat
     Ok(x64_dir)
 }
 
+fn deploy_file_if_needed(src: &Path, dst: &Path, label: &str) -> Result<(), String> {
+    let src_len = fs::metadata(src)
+        .map_err(|e| format!("Missing source {label}: {e}"))?
+        .len();
+    if let Ok(meta) = fs::metadata(dst) {
+        if meta.len() == src_len {
+            return Ok(());
+        }
+    }
+    match fs::copy(src, dst) {
+        Ok(_) => Ok(()),
+        Err(e) if e.raw_os_error() == Some(32) && dst.is_file() => {
+            println!("[esplender 3.6] {label} already in use by running Blender; keeping existing copy.");
+            Ok(())
+        }
+        Err(e) => Err(format!("Failed deploying {label}: {e}")),
+    }
+}
+
 pub fn apply_backend_to_app(
     blender_dir: &Path,
     mesa_cache_dir: &Path,
@@ -94,15 +113,16 @@ pub fn apply_backend_to_app(
             let need_dxil = matches!(backend, Backend::D3d12Warp);
             let src = ensure_mesa_runtime(mesa_cache_dir, need_dxil)?;
             for f in ["opengl32.dll", "libgallium_wgl.dll"] {
-                fs::copy(src.join(f), blender_dir.join(f))
-                    .map_err(|e| format!("Failed deploying {f}: {e}"))?;
+                deploy_file_if_needed(&src.join(f), &blender_dir.join(f), f)?;
             }
             if need_dxil {
-                fs::copy(src.join("dxil.dll"), blender_dir.join("dxil.dll"))
-                    .map_err(|e| format!("Failed deploying dxil.dll: {e}"))?;
+                deploy_file_if_needed(&src.join("dxil.dll"), &blender_dir.join("dxil.dll"), "dxil.dll")?;
             }
-            fs::write(blender_dir.join("blender.exe.local"), b"dummy\r\n")
-                .map_err(|e| format!("Failed writing blender.exe.local: {e}"))?;
+            let local_flag = blender_dir.join("blender.exe.local");
+            if !local_flag.is_file() {
+                fs::write(&local_flag, b"dummy\r\n")
+                    .map_err(|e| format!("Failed writing blender.exe.local: {e}"))?;
+            }
             println!("[esplender 3.6] Backend configured: {}", backend.display_name());
         }
     }
