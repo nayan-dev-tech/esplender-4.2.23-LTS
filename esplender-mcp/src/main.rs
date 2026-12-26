@@ -9,13 +9,97 @@ use std::fs;
 use std::io::{self, BufRead, BufReader, Write};
 use std::net::TcpStream;
 use std::path::PathBuf;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use json::Json;
 
 const DEFAULT_HOST: &str = "127.0.0.1";
 const DEFAULT_PORT: u16 = 9877;
 const BRIDGE_PY: &str = include_str!("../blender_addon/esplender_mcp_bridge.py");
+
+struct BridgeClient {
+    host: String,
+    port: u16,
+    conn: Option<(BufReader<TcpStream>, TcpStream)>,
+    read_buf: String,
+}
+
+impl BridgeClient {
+    fn new(host: String, port: u16) -> Self {
+        Self {
+            host,
+            port,
+            conn: None,
+            read_buf: String::with_capacity(4096),
+        }
+    }
+
+    fn connect(&mut self) -> Result<(), String> {
+        let addr = format!("{}:{}", self.host, self.port);
+        let stream = TcpStream::connect(&addr).map_err(|e| {
+            format!(
+                "Cannot connect to Blender bridge at {addr} ({e}). Open esplender 3.6.23 LTS (or click Start MCP Bridge in N -> esplender)."
+            )
+        })?;
+        let _ = stream.set_nodelay(true);
+        let _ = stream.set_read_timeout(Some(Duration::from_secs(120)));
+        let _ = stream.set_write_timeout(Some(Duration::from_secs(10)));
+        let writer = stream
+            .try_clone()
+            .map_err(|e| format!("Socket clone failed: {e}"))?;
+        let reader = BufReader::with_capacity(65536, stream);
+        self.conn = Some((reader, writer));
+        Ok(())
+    }
+
+    fn send_raw(&mut self, op: &str, params: Json) -> Result<String, String> {
+        let payload = Json::obj(vec![("op", Json::s(op)), ("params", params)]).stringify() + "\n";
+        for attempt in 0..2 {
+            if self.conn.is_none() {
+                self.connect()?;
+            }
+            let (reader, writer) = self.conn.as_mut().unwrap();
+            if writer.write_all(payload.as_bytes()).is_err() || writer.flush().is_err() {
+                self.conn = None;
+                if attempt == 0 {
+                    continue;
+                }
+                return Err("Write to Blender bridge failed.".into());
+            }
+            self.read_buf.clear();
+            match reader.read_line(&mut self.read_buf) {
+                Ok(0) => {
+                    self.conn = None;
+                    if attempt == 0 {
+                        continue;
+                    }
+                    return Err("Blender bridge closed connection.".into());
+                }
+                Ok(_) => return Ok(self.read_buf.trim().to_string()),
+                Err(e) => {
+                    self.conn = None;
+                    if attempt == 0
+                        && matches!(
+                            e.kind(),
+                            io::ErrorKind::ConnectionReset
+                                | io::ErrorKind::ConnectionAborted
+                                | io::ErrorKind::BrokenPipe
+                        )
+                    {
+                        continue;
+                    }
+                    return Err(format!("Read failed: {e}"));
+                }
+            }
+        }
+        Err("Failed communicating with Blender bridge.".into())
+    }
+}
+
+fn response_is_error(raw: &str) -> bool {
+    let trimmed = raw.trim_start();
+    trimmed.contains("\"ok\":false") || trimmed.contains("\"ok\": false")
+}
 
 fn bridge_addr() -> (String, u16) {
     let mut host = env::var("ESPLENDER_MCP_HOST").unwrap_or_else(|_| DEFAULT_HOST.to_string());
@@ -42,33 +126,6 @@ fn bridge_addr() -> (String, u16) {
         i += 1;
     }
     (host, port)
-}
-
-fn send_to_blender(host: &str, port: u16, op: &str, params: Json) -> Result<Json, String> {
-    let addr = format!("{host}:{port}");
-    let mut stream = TcpStream::connect(&addr).map_err(|e| {
-        format!(
-            "Cannot connect to Blender bridge at {addr} ({e}). Open esplender 3.6.23 LTS (or click Start MCP Bridge in N -> esplender)."
-        )
-    })?;
-    let _ = stream.set_read_timeout(Some(Duration::from_secs(120)));
-    let _ = stream.set_write_timeout(Some(Duration::from_secs(10)));
-
-    let payload = Json::obj(vec![("op", Json::s(op)), ("params", params)]).stringify() + "\n";
-    stream
-        .write_all(payload.as_bytes())
-        .map_err(|e| format!("Write failed: {e}"))?;
-    let _ = stream.flush();
-
-    let mut reader = BufReader::new(stream);
-    let mut line = String::new();
-    let n = reader
-        .read_line(&mut line)
-        .map_err(|e| format!("Read failed: {e}"))?;
-    if n == 0 {
-        return Err("Blender bridge closed connection.".into());
-    }
-    json::parse(line.trim())
 }
 
 fn tool_def(name: &str, desc: &str, props: Vec<(&str, Json)>, required: Vec<&str>) -> Json {
@@ -229,7 +286,7 @@ fn write_json_line(stdout: &mut io::Stdout, val: &Json) {
     let _ = stdout.flush();
 }
 
-fn handle_rpc(host: &str, port: u16, req: &Json) -> Option<Json> {
+fn handle_rpc(client: &mut BridgeClient, req: &Json) -> Option<Json> {
     let id = req.get("id").cloned();
     let method = req.get("method").and_then(|m| m.as_str()).unwrap_or("");
     let params = req.get("params");
@@ -251,7 +308,7 @@ fn handle_rpc(host: &str, port: u16, req: &Json) -> Option<Json> {
                 "serverInfo",
                 Json::obj(vec![
                     ("name", Json::s("esplender-mcp")),
-                    ("version", Json::s("1.1.0")),
+                    ("version", Json::s("1.2.0")),
                 ]),
             ),
         ])),
@@ -266,15 +323,15 @@ fn handle_rpc(host: &str, port: u16, req: &Json) -> Option<Json> {
                 .and_then(|p| p.get("arguments"))
                 .cloned()
                 .unwrap_or_else(|| Json::obj(vec![]));
-            match send_to_blender(host, port, tname, targs) {
-                Ok(resp) => {
-                    let is_err = resp.get("ok") == Some(&Json::Bool(false));
+            match client.send_raw(tname, targs) {
+                Ok(raw_resp) => {
+                    let is_err = response_is_error(&raw_resp);
                     Ok(Json::obj(vec![
                         (
                             "content",
                             Json::Array(vec![Json::obj(vec![
                                 ("type", Json::s("text")),
-                                ("text", Json::s(&resp.stringify())),
+                                ("text", Json::s(&raw_resp)),
                             ])]),
                         ),
                         ("isError", Json::Bool(is_err)),
@@ -331,26 +388,38 @@ fn install_bridge(target_dir: Option<PathBuf>) -> Result<(), String> {
     let out = dir.join("esplender_mcp_bridge.py");
     fs::write(&out, BRIDGE_PY).map_err(|e| format!("Failed writing bridge: {e}"))?;
     println!("[esplender-mcp] Installed bridge -> {}", out.display());
+    if let Ok(exe_path) = env::current_exe() {
+        if let Some(parent) = exe_path.parent() {
+            let dll_src = parent.join("esplender_mcp_core.dll");
+            if dll_src.is_file() {
+                let dll_dst = dir.join("esplender_mcp_core.dll");
+                let _ = fs::copy(&dll_src, &dll_dst);
+                println!("[esplender-mcp] Installed Rust core DLL -> {}", dll_dst.display());
+            }
+        }
+    }
     Ok(())
 }
 
 fn main() {
     let args: Vec<String> = env::args().skip(1).collect();
     let (host, port) = bridge_addr();
+    let mut client = BridgeClient::new(host.clone(), port);
 
     if let Some(first) = args.first().map(|s| s.as_str()) {
         match first {
             "--help" | "-h" => {
-                println!("esplender-mcp 1.1.0 — Pure Rust MCP Server for Blender 3.6 & 4.2 LTS");
+                println!("esplender-mcp 1.2.0 — Pure Rust MCP Server + Native Rust Core for Blender 3.6 & 4.2 LTS");
                 println!("USAGE:");
-                println!("  esplender-mcp [--host 127.0.0.1] [--port 9877]   Run stdio MCP server");
+                println!("  esplender-mcp [--host 127.0.0.1] [--port 9877]   Run stdio MCP server (keep-alive)");
                 println!("  esplender-mcp ping                               Check live Blender bridge");
-                println!("  esplender-mcp install [--dir <startup_dir>]      Install bridge add-on");
+                println!("  esplender-mcp bench [--count 20]                 Measure persistent round-trip latency");
+                println!("  esplender-mcp install [--dir <startup_dir>]      Install bridge + Rust core DLL");
                 return;
             }
-            "ping" => match send_to_blender(&host, port, "blender_ping", Json::obj(vec![])) {
+            "ping" => match client.send_raw("blender_ping", Json::obj(vec![])) {
                 Ok(r) => {
-                    println!("{}", r.stringify());
+                    println!("{r}");
                     return;
                 }
                 Err(e) => {
@@ -358,6 +427,41 @@ fn main() {
                     std::process::exit(1);
                 }
             },
+            "bench" => {
+                let mut count: usize = 20;
+                if let Some(pos) = args.iter().position(|a| a == "--count") {
+                    if let Some(n) = args.get(pos + 1).and_then(|s| s.parse::<usize>().ok()) {
+                        count = n.max(1);
+                    }
+                }
+                // Warm up connection once
+                if let Err(e) = client.send_raw("blender_ping", Json::obj(vec![])) {
+                    eprintln!("[esplender-mcp][ERROR] {e}");
+                    std::process::exit(1);
+                }
+                let mut min_ms = f64::MAX;
+                let mut max_ms = 0.0_f64;
+                let mut sum_ms = 0.0_f64;
+                let t_all = Instant::now();
+                for _ in 0..count {
+                    let t0 = Instant::now();
+                    if let Err(e) = client.send_raw("blender_ping", Json::obj(vec![])) {
+                        eprintln!("[esplender-mcp][ERROR] {e}");
+                        std::process::exit(1);
+                    }
+                    let ms = t0.elapsed().as_secs_f64() * 1000.0;
+                    min_ms = min_ms.min(ms);
+                    max_ms = max_ms.max(ms);
+                    sum_ms += ms;
+                }
+                let total_ms = t_all.elapsed().as_secs_f64() * 1000.0;
+                println!(
+                    "bench count={count} min={min_ms:.2}ms avg={:.2}ms max={max_ms:.2}ms total={total_ms:.2}ms ops_per_sec={:.1}",
+                    sum_ms / count as f64,
+                    count as f64 / (total_ms / 1000.0)
+                );
+                return;
+            }
             "install" => {
                 let mut custom = None;
                 if let Some(pos) = args.iter().position(|a| a == "--dir") {
@@ -375,7 +479,7 @@ fn main() {
         }
     }
 
-    // Standard MCP stdio loop (newline-delimited JSON-RPC 2.0)
+    // Standard MCP stdio loop (newline-delimited JSON-RPC 2.0, persistent TCP_NODELAY keep-alive)
     let stdin = io::stdin();
     let mut stdout = io::stdout();
     for line in stdin.lock().lines() {
@@ -402,7 +506,7 @@ fn main() {
                 continue;
             }
         };
-        if let Some(resp) = handle_rpc(&host, port, &req) {
+        if let Some(resp) = handle_rpc(&mut client, &req) {
             write_json_line(&mut stdout, &resp);
         }
     }

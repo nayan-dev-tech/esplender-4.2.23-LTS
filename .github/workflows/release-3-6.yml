@@ -36,8 +36,9 @@ jobs:
           New-Item -ItemType Directory -Force -Path dist | Out-Null
           Copy-Item "esplender-3.6\target\release\esplender-3-6.exe" "dist\esplender-3.6.23-LTS-windows-x64.exe" -Force
           Copy-Item "esplender-mcp\target\release\esplender-mcp.exe" "dist\esplender-mcp-windows-x64.exe" -Force
+          Copy-Item "esplender-mcp\target\release\esplender_mcp_core.dll" "dist\esplender_mcp_core.dll" -Force
           Copy-Item "esplender-mcp\blender_addon\esplender_mcp_bridge.py" "dist\esplender_mcp_bridge.py" -Force
-          $lines = foreach ($name in @('esplender-3.6.23-LTS-windows-x64.exe','esplender-mcp-windows-x64.exe','esplender_mcp_bridge.py')) {
+          $lines = foreach ($name in @('esplender-3.6.23-LTS-windows-x64.exe','esplender-mcp-windows-x64.exe','esplender_mcp_core.dll','esplender_mcp_bridge.py')) {
             $h = (Get-FileHash "dist\$name" -Algorithm SHA256).Hash
             "$h  $name"
           }
@@ -49,26 +50,16 @@ jobs:
           files: |
             dist/esplender-3.6.23-LTS-windows-x64.exe
             dist/esplender-mcp-windows-x64.exe
+            dist/esplender_mcp_core.dll
             dist/esplender_mcp_bridge.py
             dist/SHA256SUMS-3.6.txt
           generate_release_notes: false
-          name: "esplender 3.6.23.1 LTS + esplender-mcp v1.1.0 (Native Antigravity Plugin & Live MCP UI)"
+          name: "esplender 3.6.23.2 LTS + esplender-mcp v1.2.0 (Pure Rust Core DLL & Keep-Alive!)"
           body: |
-            ## Native Antigravity Plugin Support + Dynamic Connected/Disconnect UI
+            ## Pure Rust Native Bridge Core DLL (`esplender_mcp_core.dll`) + Persistent `TCP_NODELAY` Keep-Alive!
 
-            Everything in **`esplender 4.2.23 LTS`** stays intact — **`esplender 3.6.23 LTS`** and **`esplender-mcp v1.1.0`** ship alongside it with first-class native Antigravity plugin support (`esplender-mcp/antigravity-plugin/`)!
-
-            ### What's New in `v3.6.23.1` / `esplender-mcp v1.1.0`
-            - **Native Antigravity plugin (`esplender-mcp/antigravity-plugin/`):** includes `plugin.json`, `mcp_config.json`, `rules/AGENTS.md`, `assets/logo.svg`, and 1-click `install.ps1` (mirrors `blender-rust-mcp`).
-            - **Dynamic live MCP UI in Blender (`N -> esplender` on both 3.6 & 4.2):**
-              - Stopped: `MCP: Disconnected` + `Start MCP Bridge` button.
-              - Listening: `MCP: Waiting for AI...` + red `Disconnect` button *(replaces Start)*.
-              - Connected: **`MCP: Connected`** + `127.0.0.1:9877 · <N> ops · <last_op>` + red `Disconnect` button *(drops active sockets immediately)*.
-            - **Thread-safe live redraw + auto-upgrade (`OPT_VER=2`)** without touching user `.blend` scenes.
-            - Strict JSON Schema `items` on all array parameters for full Antigravity/MCP client compatibility.
-
-            ### Assets Included
-            - **`esplender-3.6.23-LTS-windows-x64.exe`** — Windowless 100% pure Rust (zero-crate) launcher & auto-installer (official SHA-256 Blender 3.6.23 LTS). Automatically routes buggy Intel HD 4000 (`10.18.10.5161`) to isolated Mesa3D `D3D12 WARP` (`5.03 s` EEVEE, **8.8× faster than stock 4.2**) while keeping Haswell+/NVIDIA/AMD/Arc on Native Hardware OpenGL!
-            - **`esplender-mcp-windows-x64.exe`** — 100% pure Rust (zero-crate) MCP stdio JSON-RPC 2.0 server with **15 typed AI 3D tools**.
-            - **`esplender_mcp_bridge.py`** — Universal Blender 3.6 LTS & 4.2 LTS loopback bridge (`127.0.0.1:9877`).
-            - **`SHA256SUMS-3.6.txt`** — SHA-256 checksums for every asset.
+            ### What's New in `v3.6.23.2` / `esplender-mcp v1.2.0`
+            - **`esplender_mcp_core.dll` (100% pure zero-crate Rust `cdylib`):** ALL TCP networking (`TCP_NODELAY`), persistent keep-alive client threads, framing, request queuing, Condvar sync, op counter, `last_op`, UI state machine, and instant `Disconnect` shutdown now run in native Rust outside Python's GIL!
+            - **Adaptive ultra-low-latency dispatch (`1 ms` active / `5 ms` idle):** cuts bridge latency dramatically compared to the old `50 ms` Python timer!
+            - **Persistent keep-alive client in `esplender-mcp.exe`:** reuses a single `TCP_NODELAY` socket with zero reconnects, zero-copy raw JSON forwarding, auto-reconnect on disconnect, and a built-in `esplender-mcp bench` command.
+            - Note: Only the thin `bpy` execution shim remains Python inside Blender because Blender 3.6/4.2 exposes `bpy.data`/`bpy.ops` solely via Python (no native Rust ABI).

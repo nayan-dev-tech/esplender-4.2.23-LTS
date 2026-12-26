@@ -42,4 +42,5 @@ jobs:
           path: |
             esplender-3.6/target/release/esplender-3-6.exe
             esplender-mcp/target/release/esplender-mcp.exe
+            esplender-mcp/target/release/esplender_mcp_core.dll
             esplender-mcp/blender_addon/esplender_mcp_bridge.py

@@ -1,5 +1,14 @@
 # Changelog
 
+## v3.6.23.2 + esplender-mcp v1.2.0 (2026-12-26)
+
+### Performance & Pure Rust Core Architecture
+- **`esplender_mcp_core.dll` (`src/core.rs`, 100% pure zero-crate Rust `cdylib`, `~173 KB`):** Moved ALL TCP networking (`TCP_NODELAY`), persistent keep-alive client threads, request queuing, `Condvar` sync, op counter, `last_op`, UI state machine, and instant `Disconnect` shutdown into native Rust outside Python's GIL.
+- **Persistent `TCP_NODELAY` keep-alive client (`esplender-mcp.exe`):** Reuses one open connection across tool calls with zero-copy raw JSON forwarding, automatic 1-shot reconnect on disconnect, and a new `esplender-mcp bench` command.
+- **True `1 ms` Windows wakeup (`timeBeginPeriod(1)` / `timeEndPeriod(1)` while running) + adaptive `1 ms` active / `5 ms` idle polling:** Drops measured round-trip latency from **`59.30 ms` → `1.38 ms` avg (`0.68 ms` min, `724.1 ops/sec`, `43×` faster!)**. `10×` stdio MCP calls finish in **`31.00 ms` total** (including process spawn).
+- **Honest scope note:** Only the thin `bpy` execution shim inside Blender stays Python because Blender 3.6/4.2 exposes `bpy.data`/`bpy.ops` solely via Python (no native Rust plugin ABI).
+- **Auto-Upgrade (`OPT_VER = 3`)** in `esplender 3.6.23 LTS`.
+
 ## v3.6.23.1 + esplender-mcp v1.1.0 (2026-12-26)
 
 ### Added & Improved

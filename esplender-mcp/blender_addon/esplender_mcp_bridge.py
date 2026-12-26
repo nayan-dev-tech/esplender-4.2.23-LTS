@@ -4,15 +4,16 @@
 # and safe main-thread execution via bpy.app.timers queue.
 
 bl_info = {
-    "name": "esplender MCP Bridge (3.6 & 4.2 LTS)",
+    "name": "esplender MCP Bridge (Pure Rust Core)",
     "author": "nayan-dev-tech",
-    "version": (1, 1, 0),
+    "version": (1, 2, 0),
     "blender": (3, 6, 0),
     "location": "View3D > Sidebar > esplender",
-    "description": "Connects Antigravity (native plugin) or any MCP AI client to Blender 3.6/4.2 LTS via esplender-mcp.",
+    "description": "Thin bpy dispatch shim powered by esplender_mcp_core.dll (100% pure Rust TCP_NODELAY keep-alive engine).",
     "category": "Interface",
 }
 
+import ctypes
 import io
 import json
 import math
@@ -32,6 +33,58 @@ from mathutils import Vector, Euler
 HOST = os.environ.get("ESPLENDER_MCP_HOST", "127.0.0.1")
 PORT = int(os.environ.get("ESPLENDER_MCP_PORT", "9877"))
 CONNECTED_HOLD_SECS = 60.0
+ACTIVE_POLL_SECS = 0.001
+IDLE_POLL_SECS = 0.005
+ACTIVE_WINDOW_SECS = 2.0
+
+
+def _load_rust_core():
+    if os.name != "nt":
+        return None
+    here = os.path.dirname(os.path.abspath(__file__))
+    candidates = [
+        os.path.join(here, "esplender_mcp_core.dll"),
+        os.path.join(os.path.dirname(here), "esplender_mcp_core.dll"),
+        os.path.join(os.environ.get("LOCALAPPDATA", ""), "esplender-3.6.23-LTS", "esplender_mcp_core.dll"),
+    ]
+    for path in candidates:
+        if path and os.path.isfile(path):
+            try:
+                lib = ctypes.CDLL(path)
+                lib.esplender_core_version.restype = ctypes.c_uint32
+                lib.esplender_core_start.argtypes = [ctypes.c_char_p, ctypes.c_size_t, ctypes.c_uint16]
+                lib.esplender_core_start.restype = ctypes.c_int
+                lib.esplender_core_stop.restype = ctypes.c_int
+                lib.esplender_core_is_running.restype = ctypes.c_int
+                lib.esplender_core_is_connected.restype = ctypes.c_int
+                lib.esplender_core_take_ui_dirty.restype = ctypes.c_int
+                lib.esplender_core_status.argtypes = [
+                    ctypes.c_char_p, ctypes.c_size_t, ctypes.c_uint16,
+                    ctypes.c_char_p, ctypes.c_size_t,
+                ]
+                lib.esplender_core_status.restype = ctypes.c_int
+                lib.esplender_core_poll_req.argtypes = [
+                    ctypes.POINTER(ctypes.c_uint64), ctypes.c_char_p,
+                    ctypes.c_size_t, ctypes.POINTER(ctypes.c_size_t),
+                ]
+                lib.esplender_core_poll_req.restype = ctypes.c_int
+                lib.esplender_core_complete_req.argtypes = [
+                    ctypes.c_uint64, ctypes.c_int, ctypes.c_char_p, ctypes.c_size_t,
+                ]
+                lib.esplender_core_complete_req.restype = ctypes.c_int
+                return lib
+            except Exception as e:
+                print(f"[esplender-mcp] Rust core load warning ({path}): {e}")
+    return None
+
+
+_RUST_CORE = _load_rust_core()
+_CORE_BUF_CAP = 65536
+_core_buf = ctypes.create_string_buffer(_CORE_BUF_CAP)
+_core_id = ctypes.c_uint64(0)
+_core_needed = ctypes.c_size_t(0)
+_core_status_buf = ctypes.create_string_buffer(512)
+_last_active_ts = 0.0
 
 _server_sock = None
 _server_thread = None
@@ -65,11 +118,19 @@ def _tag_ui_redraw():
         pass
 
 
+def is_rust_core():
+    return _RUST_CORE is not None
+
+
 def is_running():
+    if _RUST_CORE is not None:
+        return bool(_RUST_CORE.esplender_core_is_running())
     return _running
 
 
 def is_connected():
+    if _RUST_CORE is not None:
+        return bool(_RUST_CORE.esplender_core_is_connected())
     if not _running:
         return False
     with _state_lock:
@@ -82,6 +143,13 @@ def is_connected():
 
 def get_status():
     """Returns (state, headline, detail) where state is 'OFF' | 'LISTENING' | 'CONNECTED'."""
+    if _RUST_CORE is not None:
+        hb = HOST.encode("utf-8")
+        n = _RUST_CORE.esplender_core_status(hb, len(hb), PORT, _core_status_buf, len(_core_status_buf))
+        if n > 0:
+            parts = _core_status_buf.raw[:n].decode("utf-8", errors="replace").split("\t", 2)
+            if len(parts) == 3:
+                return (parts[0], parts[1], parts[2])
     if not _running:
         return ("OFF", "MCP: Disconnected", f"Press Start to listen on {HOST}:{PORT}")
     with _state_lock:
@@ -724,7 +792,42 @@ def _dispatch(op, params):
 
 
 def _process_queue():
-    global _request_count, _last_op, _last_client_time, _ui_dirty, _last_drawn_connected
+    global _request_count, _last_op, _last_client_time, _ui_dirty, _last_drawn_connected, _core_buf, _last_active_ts
+    now = time.monotonic()
+    if _RUST_CORE is not None:
+        if not _RUST_CORE.esplender_core_is_running():
+            return None
+        dirty = False
+        while True:
+            rc = _RUST_CORE.esplender_core_poll_req(
+                ctypes.byref(_core_id), _core_buf, len(_core_buf), ctypes.byref(_core_needed)
+            )
+            if rc == 0:
+                break
+            if rc == 2:
+                _core_buf = ctypes.create_string_buffer(max(_core_needed.value + 1024, len(_core_buf) * 2))
+                continue
+            raw_bytes = _core_buf.raw[:_core_needed.value]
+            req_id = _core_id.value
+            try:
+                req = json.loads(raw_bytes.decode("utf-8"))
+                res = _dispatch(req.get("op", ""), req.get("params") or {})
+                resp_bytes = json.dumps({"ok": True, "result": res}, separators=(",", ":")).encode("utf-8")
+                _RUST_CORE.esplender_core_complete_req(req_id, 1, resp_bytes, len(resp_bytes))
+            except Exception as e:
+                resp_bytes = json.dumps(
+                    {"ok": False, "error": f"{type(e).__name__}: {e}", "traceback": traceback.format_exc()},
+                    separators=(",", ":"),
+                ).encode("utf-8")
+                _RUST_CORE.esplender_core_complete_req(req_id, 0, resp_bytes, len(resp_bytes))
+            _last_active_ts = time.monotonic()
+            dirty = True
+        if _RUST_CORE.esplender_core_take_ui_dirty():
+            dirty = True
+        if dirty:
+            _tag_ui_redraw()
+        return ACTIVE_POLL_SECS if (now - _last_active_ts) < ACTIVE_WINDOW_SECS else IDLE_POLL_SECS
+
     if not _running:
         return None
     dirty = False
@@ -740,6 +843,7 @@ def _process_queue():
                     _last_op = op
                     _last_client_time = time.monotonic()
                     _ui_dirty = True
+                _last_active_ts = time.monotonic()
                 dirty = True
             except Exception as e:
                 holder["resp"] = {"ok": False, "error": f"{type(e).__name__}: {e}", "traceback": traceback.format_exc()}
@@ -760,7 +864,7 @@ def _process_queue():
         dirty = True
     if dirty:
         _tag_ui_redraw()
-    return 0.05
+    return ACTIVE_POLL_SECS if (now - _last_active_ts) < ACTIVE_WINDOW_SECS else IDLE_POLL_SECS
 
 
 def _handle_client(conn):
@@ -819,6 +923,22 @@ def _accept_loop():
 
 def start_bridge():
     global _server_sock, _server_thread, _running
+    if _RUST_CORE is not None:
+        if _RUST_CORE.esplender_core_is_running():
+            return True
+        hb = HOST.encode("utf-8")
+        ok = bool(_RUST_CORE.esplender_core_start(hb, len(hb), PORT))
+        if ok:
+            if not bpy.app.timers.is_registered(_process_queue):
+                bpy.app.timers.register(_process_queue, persistent=True)
+            _tag_ui_redraw()
+            ver = _RUST_CORE.esplender_core_version()
+            print(f"[esplender-mcp] Pure Rust core v{ver // 10000}.{(ver // 100) % 100}.{ver % 100} listening on {HOST}:{PORT} (TCP_NODELAY, keep-alive, adaptive 1ms)")
+            return True
+        print(f"[esplender-mcp] Rust core failed binding {HOST}:{PORT}")
+        _tag_ui_redraw()
+        return False
+
     if _running:
         return True
     try:
@@ -833,7 +953,7 @@ def start_bridge():
         if not bpy.app.timers.is_registered(_process_queue):
             bpy.app.timers.register(_process_queue, persistent=True)
         _tag_ui_redraw()
-        print(f"[esplender-mcp] Bridge listening on {HOST}:{PORT}")
+        print(f"[esplender-mcp] Fallback Python bridge listening on {HOST}:{PORT} (DLL not found)")
         return True
     except Exception as e:
         print(f"[esplender-mcp] Failed starting bridge on {HOST}:{PORT}: {e}")
@@ -844,6 +964,11 @@ def start_bridge():
 
 def stop_bridge():
     global _server_sock, _running, _active_clients, _last_client_time, _request_count, _last_op, _ui_dirty, _last_drawn_connected
+    if _RUST_CORE is not None:
+        _RUST_CORE.esplender_core_stop()
+        _tag_ui_redraw()
+        print("[esplender-mcp] Bridge disconnected (Rust core).")
+        return
     _running = False
     with _state_lock:
         conns = list(_client_conns)
